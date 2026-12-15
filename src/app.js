@@ -52,7 +52,9 @@ app.get('/', (req, res) => {
 // Semua endpoint API
 app.use('/api', routes);
 
-// Dokumentasi API (Swagger UI)
+// Dokumentasi API (Swagger UI). Asetnya disalin ke public/api-docs supaya
+// tetap terbawa saat di-deploy sebagai function di Vercel.
+app.use('/api-docs', express.static(path.join(__dirname, '..', 'public', 'api-docs')));
 setupSwagger(app);
 
 // 404 untuk endpoint yang tidak ada
