@@ -1,9 +1,11 @@
 const sequelize = require('../config/database');
 const { Sequelize, DataTypes, Model, Op } = require('sequelize');
 
+const User = require('./user');
+
 /**
- * Registry model. Setiap model didaftarkan di sini agar relasi
- * (asosiasi) dapat didefinisikan terpusat dan mudah ditelusuri.
+ * Registry model. Semua model didaftarkan di sini supaya relasi
+ * antar tabel bisa didefinisikan di satu tempat.
  */
 const db = {
   sequelize,
@@ -11,6 +13,7 @@ const db = {
   DataTypes,
   Model,
   Op,
+  User,
 };
 
 module.exports = db;
