@@ -1,4 +1,3 @@
-const { Op } = require('sequelize');
 const { Reservation, Book, User, sequelize } = require('../models');
 const AppError = require('../utils/AppError');
 const { success, paginated } = require('../utils/response');

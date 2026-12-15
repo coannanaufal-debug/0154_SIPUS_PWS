@@ -4,6 +4,8 @@
   "description": "SIPUS API - REST API Perpustakaan Sekolah. Final Project Pengembangan Web Service",
   "main": "src/server.js",
   "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node src/seeders/seed.js"
@@ -33,6 +35,8 @@
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
+    "eslint": "^9.39.4",
+    "globals": "^15.15.0",
     "nodemon": "^3.1.14",
     "swagger-jsdoc": "^6.3.0"
   }

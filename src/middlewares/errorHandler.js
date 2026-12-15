@@ -4,7 +4,7 @@ const AppError = require('../utils/AppError');
  * Menangkap semua error yang dilempar dari controller/middleware
  * lalu mengirim response JSON yang rapi dan konsisten.
  */
-// eslint-disable-next-line no-unused-vars
+ 
 function errorHandler(err, req, res, next) {
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Terjadi kesalahan pada server';

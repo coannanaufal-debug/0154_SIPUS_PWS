@@ -1,4 +1,4 @@
-const { Op, fn, col, literal } = require('sequelize');
+const { fn, col, literal } = require('sequelize');
 const { Review, Book, User, Loan } = require('../models');
 const AppError = require('../utils/AppError');
 const { success, paginated } = require('../utils/response');
