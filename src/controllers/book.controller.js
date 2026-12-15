@@ -1,8 +1,11 @@
 const { Op } = require('sequelize');
+const path = require('path');
+const fs = require('fs');
 const { Book, Author, Category, Review } = require('../models');
 const AppError = require('../utils/AppError');
 const { success, paginated } = require('../utils/response');
 const { getPagination } = require('../utils/helpers');
+const { publicFileUrl, UPLOAD_DIR } = require('../middlewares/upload');
 
 /**
  * GET /api/books
@@ -231,4 +234,40 @@ async function deleteBook(req, res, next) {
   }
 }
 
-module.exports = { getBooks, getBookById, createBook, updateBook, deleteBook };
+/**
+ * POST /api/books/:id/cover — hanya admin & petugas
+ * Mengunggah gambar cover buku (multipart/form-data, field "cover").
+ */
+async function uploadBookCover(req, res, next) {
+  try {
+    const book = await Book.findByPk(req.params.id);
+    if (!book) throw new AppError('Buku tidak ditemukan', 404);
+
+    if (!req.file) throw new AppError('File cover wajib diunggah', 400);
+
+    // Hapus file cover lama supaya tidak menumpuk di storage
+    if (book.cover_path) {
+      const oldPath = path.join(UPLOAD_DIR, path.basename(book.cover_path));
+      if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    }
+
+    await book.update({ cover_path: `/uploads/${req.file.filename}` });
+
+    return success(
+      res,
+      {
+        id: book.id,
+        title: book.title,
+        cover_path: book.cover_path,
+        cover_url: publicFileUrl(req, req.file.filename),
+        size: req.file.size,
+        mimetype: req.file.mimetype,
+      },
+      'Cover buku berhasil diunggah'
+    );
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { getBooks, getBookById, createBook, updateBook, deleteBook, uploadBookCover };

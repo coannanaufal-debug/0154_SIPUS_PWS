@@ -7,11 +7,13 @@ const {
   createBook,
   updateBook,
   deleteBook,
+  uploadBookCover,
 } = require('../controllers/book.controller');
 const verifyToken = require('../middlewares/verifyToken');
 const authorizeRole = require('../middlewares/authorizeRole');
+const { uploadCover } = require('../middlewares/upload');
 
-// Semua orang yang login boleh melihat katalog
+// Semua pengguna yang login boleh melihat katalog
 router.get('/', verifyToken, getBooks);
 router.get('/:id', verifyToken, getBookById);
 
@@ -19,5 +21,14 @@ router.get('/:id', verifyToken, getBookById);
 router.post('/', verifyToken, authorizeRole('admin', 'petugas'), createBook);
 router.put('/:id', verifyToken, authorizeRole('admin', 'petugas'), updateBook);
 router.delete('/:id', verifyToken, authorizeRole('admin'), deleteBook);
+
+// Upload cover buku (multipart/form-data, field: cover)
+router.post(
+  '/:id/cover',
+  verifyToken,
+  authorizeRole('admin', 'petugas'),
+  uploadCover,
+  uploadBookCover
+);
 
 module.exports = router;
