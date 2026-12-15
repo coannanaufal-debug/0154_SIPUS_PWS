@@ -5,6 +5,7 @@ const authRoutes = require('./auth.routes');
 const bookRoutes = require('./book.routes');
 const authorRoutes = require('./author.routes');
 const categoryRoutes = require('./category.routes');
+const loanRoutes = require('./loan.routes');
 
 /** Rute utama: semua endpoint API didaftarkan di sini. */
 router.get('/', (req, res) => {
@@ -18,6 +19,7 @@ router.get('/', (req, res) => {
         books: '/api/books',
         authors: '/api/authors',
         categories: '/api/categories',
+        loans: '/api/loans',
       },
     },
   });
@@ -27,5 +29,6 @@ router.use('/auth', authRoutes);
 router.use('/books', bookRoutes);
 router.use('/authors', authorRoutes);
 router.use('/categories', categoryRoutes);
+router.use('/loans', loanRoutes);
 
 module.exports = router;
