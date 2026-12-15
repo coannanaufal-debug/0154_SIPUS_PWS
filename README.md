@@ -447,7 +447,7 @@ Endpoint setelah deploy:
 | 6 | Minggu ke-6 | Pengujian otomatis seluruh alur, perbaikan bug, dan pengecekan jalur deploy | Selesai |
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 33 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 36 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -484,6 +484,9 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 33 commit), tidak di-push
 | 31 | `docs: memperbarui README sesuai hasil akhir pengerjaan` | Sinkronisasi dokumentasi |
 | 32 | `test: membuat pengujian bisa dijalankan berulang tanpa bentrok` | Pengujian stabil |
 | 33 | `docs: menyinkronkan README dengan jumlah commit terakhir` | Sinkronisasi dokumentasi |
+| 34 | `docs: menambahkan gambar ERD dan use case dalam format PNG` | Gambar diagram siap tempel |
+| 35 | `docs: memperbarui README dengan gambar diagram` | Pembaruan dokumentasi |
+| 36 | `docs: menyesuaikan README dengan jumlah commit terakhir` | Sinkronisasi dokumentasi |
 
 ---
 
