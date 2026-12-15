@@ -1,4 +1,7 @@
+require('dotenv').config();
 const express = require('express');
+
+const routes = require('./routes');
 
 const app = express();
 
@@ -12,5 +15,7 @@ app.get('/', (req, res) => {
     version: '1.0.0',
   });
 });
+
+app.use('/api', routes);
 
 module.exports = app;
