@@ -417,9 +417,18 @@ Aplikasi sudah berjalan online:
 | Alamat | Keterangan |
 |---|---|
 | https://sipus-api.vercel.app/ | Info API |
+| https://sipus-api.vercel.app/web | **Tampilan web** (frontend) |
 | https://sipus-api.vercel.app/api-docs | Dokumentasi Swagger (bisa dicoba langsung) |
 | https://sipus-api.vercel.app/api/books | Contoh endpoint |
 | https://github.com/coannanaufal-debug/0154_SIPUS_PWS | Repository GitHub |
+
+### Tampilan web
+
+Frontend sederhana ada di folder `public/` dan disajikan di `/web`. File-nya HTML, CSS, dan JavaScript biasa tanpa build, jadi mudah dijelaskan saat presentasi. Semua data diambil dari endpoint `/api` yang sama dengan Swagger. Login memakai akun demo yang sama.
+
+Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter, detail buku + ulasan, peminjaman, denda, antrean, serta kelola buku, pengguna, penulis, dan kategori sesuai role.
+
+> Tampilan web dibuat sebagai nilai tambah untuk demonstrasi. Syarat project akhir adalah backend, dan Swagger tetap menjadi dokumentasi utama.
 
 ### Arsitektur deploy
 
