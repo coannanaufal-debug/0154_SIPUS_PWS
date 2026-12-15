@@ -331,37 +331,46 @@ async function req(method, path, body, token, isForm = false) {
   check('Admin bisa melihat daftar pengguna', users.status === 200 && users.body.pagination.total >= 4);
   check('Daftar pengguna tidak memuat password', users.body.data.every((u) => u.password === undefined));
 
+  const petugasEmail = `petugas${Date.now()}@sipus.test`;
   const newUser = await req(
     'POST',
     '/api/users',
     {
       name: 'Petugas Baru',
-      email: 'petugas2@sipus.test',
+      email: petugasEmail,
       password: 'Petugas123!',
       role: 'petugas',
     },
     adminToken
   );
-  check('Admin bisa membuat akun petugas', newUser.status === 201, `status=${newUser.status}`);
+  check(
+    'Admin bisa membuat akun petugas',
+    newUser.status === 201,
+    `status=${newUser.status} ${JSON.stringify(newUser.body).slice(0, 150)}`
+  );
   const newUserId = newUser.body?.data?.id;
 
   const loginNew = await req('POST', '/api/auth/login', {
-    email: 'petugas2@sipus.test',
+    email: petugasEmail,
     password: 'Petugas123!',
   });
   check('Akun baru bisa login', loginNew.status === 200);
 
   const deactivate = await req('DELETE', `/api/users/${newUserId}`, null, adminToken);
-  check('Admin bisa menonaktifkan akun', deactivate.status === 200);
+  check('Admin bisa menonaktifkan akun', deactivate.status === 200, `status=${deactivate.status}`);
 
   const loginInactive = await req('POST', '/api/auth/login', {
-    email: 'petugas2@sipus.test',
+    email: petugasEmail,
     password: 'Petugas123!',
   });
-  check('Akun nonaktif tidak bisa login (403)', loginInactive.status === 403, `status=${loginInactive.status}`);
+  check(
+    'Akun nonaktif tidak bisa login (403)',
+    loginInactive.status === 403,
+    `status=${loginInactive.status}`
+  );
 
   const activate = await req('PUT', `/api/users/${newUserId}/activate`, null, adminToken);
-  check('Admin bisa mengaktifkan kembali akun', activate.status === 200);
+  check('Admin bisa mengaktifkan kembali akun', activate.status === 200, `status=${activate.status}`);
 
   const selfDeactivate = await req('DELETE', '/api/users/1', null, adminToken);
   check(
