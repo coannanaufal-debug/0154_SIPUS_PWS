@@ -1,0 +1,58 @@
+graph LR
+    Admin((Admin))
+    Petugas((Petugas))
+    Siswa((Siswa))
+
+    subgraph SIPUS["SIPUS - Sistem Perpustakaan Sekolah"]
+        UC1["Daftar Akun"]
+        UC2["Login / Logout"]
+        UC3["Kelola Akun Pengguna"]
+        UC4["Lihat Katalog Buku"]
+        UC5["Cari & Filter Buku"]
+        UC6["Kelola Buku, Penulis, Kategori"]
+        UC7["Upload Cover Buku"]
+        UC8["Pinjam Buku"]
+        UC9["Kembalikan Buku"]
+        UC10["Lihat Riwayat Peminjaman"]
+        UC11["Lihat & Bayar Denda"]
+        UC12["Kelola Denda"]
+        UC13["Masuk Antrean Buku"]
+        UC14["Kelola Antrean"]
+        UC15["Tulis Ulasan & Rating"]
+        UC16["Lihat Ringkasan Rating"]
+    end
+
+    Siswa --> UC1
+    Siswa --> UC2
+    Siswa --> UC4
+    Siswa --> UC5
+    Siswa --> UC8
+    Siswa --> UC9
+    Siswa --> UC10
+    Siswa --> UC11
+    Siswa --> UC13
+    Siswa --> UC15
+    Siswa --> UC16
+
+    Petugas --> UC2
+    Petugas --> UC4
+    Petugas --> UC5
+    Petugas --> UC6
+    Petugas --> UC7
+    Petugas --> UC8
+    Petugas --> UC9
+    Petugas --> UC10
+    Petugas --> UC12
+    Petugas --> UC14
+    Petugas --> UC16
+
+    Admin --> UC2
+    Admin --> UC3
+    Admin --> UC4
+    Admin --> UC5
+    Admin --> UC6
+    Admin --> UC7
+    Admin --> UC10
+    Admin --> UC12
+    Admin --> UC14
+    Admin --> UC16
