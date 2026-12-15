@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const authRoutes = require('./auth.routes');
+const bookRoutes = require('./book.routes');
 
 /** Rute utama: semua endpoint API didaftarkan di sini. */
 router.get('/', (req, res) => {
@@ -12,11 +13,13 @@ router.get('/', (req, res) => {
       version: '1.0.0',
       endpoints: {
         auth: '/api/auth',
+        books: '/api/books',
       },
     },
   });
 });
 
 router.use('/auth', authRoutes);
+router.use('/books', bookRoutes);
 
 module.exports = router;
