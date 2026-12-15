@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -30,12 +31,21 @@ app.use(generalLimiter);
 // File yang diupload bisa diakses lewat /uploads/nama-file
 app.use('/uploads', express.static(UPLOAD_DIR));
 
+// Tampilan web sederhana (frontend) untuk mencoba API lewat browser.
+// Hanya file statis; semua data tetap diambil dari endpoint /api.
+app.use('/web', express.static(path.join(__dirname, '..', 'public')));
+
 // Info aplikasi
 app.get('/', (req, res) => {
   res.json({
     success: true,
     message: 'SIPUS API - REST API Perpustakaan Sekolah',
     version: '1.0.0',
+    links: {
+      web: '/web',
+      dokumentasi: '/api-docs',
+      openapi: '/api-docs.json',
+    },
   });
 });
 
