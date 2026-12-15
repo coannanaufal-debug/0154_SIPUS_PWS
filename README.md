@@ -480,7 +480,7 @@ Aplikasi sudah berjalan online:
 | 6 | Minggu ke-6 | Pengujian otomatis seluruh alur, perbaikan bug, dan pengecekan jalur deploy | Selesai |
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 41 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 40 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -523,6 +523,7 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 41 commit), tidak di-push
 | 37 | `fix: menyesuaikan penyimpanan upload agar bisa jalan di Vercel` | Upload di serverless |
 | 38 | `fix: memperbaiki deploy agar aplikasi bisa jalan di Vercel` | Perbaikan deploy |
 | 39 | `docs: mencatat alamat online dan panduan deploy di README` | Panduan deployment |
+| 40 | `docs: membetulkan jumlah total commit di README` | Sinkronisasi dokumentasi |
 
 ---
 
