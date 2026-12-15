@@ -1,0 +1,470 @@
+# SIPUS API — Web Service Perpustakaan Sekolah
+
+REST API untuk sistem perpustakaan sekolah. Dibuat untuk **Final Project mata kuliah Pengembangan Web Service**.
+
+Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambatan, antrean buku, dan ulasan buku — lengkap dengan autentikasi JWT, hak akses berbasis role, dokumentasi Swagger, dan siap di-deploy ke Vercel dengan database Supabase.
+
+---
+
+## Daftar Isi
+
+- [Fitur](#fitur)
+- [Teknologi](#teknologi)
+- [Struktur Folder](#struktur-folder)
+- [Cara Menjalankan](#cara-menjalankan)
+- [Akun Demo](#akun-demo)
+- [Daftar Endpoint](#daftar-endpoint)
+- [Contoh Penggunaan](#contoh-penggunaan)
+- [Aturan Bisnis](#aturan-bisnis)
+- [Dokumentasi & Diagram](#dokumentasi--diagram)
+- [Deployment](#deployment)
+- [Progress Pengerjaan](#progress-pengerjaan)
+
+---
+
+## Fitur
+
+### Autentikasi & Otorisasi
+- Register akun siswa
+- Login dengan JWT **access token** (15 menit) + **refresh token** (7 hari)
+- Refresh token rotation — token lama otomatis tidak berlaku
+- Logout menghapus refresh token dari database
+- Hak akses berbasis role: `admin`, `petugas`, `siswa`
+
+### Katalog Buku
+- CRUD buku lengkap dengan pencarian judul/ISBN, filter kategori & penulis, pagination, dan pengurutan
+- Upload cover buku (jpg/png/webp, maks 2 MB)
+- CRUD penulis dan kategori
+- Pencegahan hapus data yang masih dipakai (penulis/kategori yang masih punya buku)
+
+### Peminjaman
+- Pinjam buku dengan pengurangan stok otomatis (aman dari race condition lewat transaksi DB)
+- Batas 3 buku aktif per siswa
+- Blokir peminjaman bila masih ada denda belum dibayar
+- Pengembalian buku dengan penambahan stok otomatis
+- **Denda otomatis** Rp1.000/hari bila terlambat
+- Penandaan buku hilang
+
+### Denda
+- Daftar dan detail denda
+- Pembayaran sebagian (partial) atau lunas
+- Sisa denda terhitung otomatis
+
+### Antrean
+- Masuk antrean saat stok buku habis, dengan nomor urut otomatis
+- Status antrean: `waiting`, `ready`, `fulfilled`, `cancelled`
+
+### Ulasan
+- Rating 1–5 dan komentar, hanya untuk buku yang pernah dipinjam
+- Satu ulasan per siswa per buku
+- Ringkasan rating: rata-rata dan sebaran bintang
+
+### Manajemen Pengguna (Admin)
+- CRUD akun, ubah role, ganti password
+- Soft delete (nonaktifkan akun) agar riwayat tetap utuh
+- Statistik pengguna: total pinjaman, pinjaman aktif, total denda belum dibayar
+
+### Kualitas & Keamanan
+- Validasi input di seluruh endpoint (`express-validator`)
+- Error handling terpusat dengan kode status yang tepat
+- Helmet (header keamanan), CORS, rate limiting (100 req/15 menit; login 10 percobaan/15 menit)
+- Password di-hash bcrypt
+- Kredensial di environment variable
+
+---
+
+## Teknologi
+
+| Komponen | Teknologi |
+|---|---|
+| Runtime | Node.js |
+| Framework | Express.js 4 |
+| Database | PostgreSQL (Supabase untuk production) |
+| ORM | Sequelize 6 |
+| Auth | JWT (`jsonwebtoken`) + bcryptjs |
+| Upload | Multer |
+| Validasi | express-validator |
+| Keamanan | helmet, cors, express-rate-limit |
+| Dokumentasi | Swagger UI (`swagger-ui-express`) + OpenAPI 3.0 |
+| Deployment | Vercel |
+
+---
+
+## Struktur Folder
+
+```
+.
+├── api/
+│   └── index.js              # Entry point untuk Vercel (serverless)
+├── docs/
+│   ├── openapi.json          # Spesifikasi OpenAPI 3.0 (27 endpoint)
+│   ├── erd.md                # Entity Relationship Diagram (Mermaid)
+│   └── use-case.md           # Use Case Diagram (Mermaid)
+├── src/
+│   ├── config/               # Koneksi DB, CORS, Swagger
+│   ├── controllers/          # Logika setiap fitur
+│   ├── middlewares/          # Auth, role, error, upload, rate limit
+│   ├── models/               # Model Sequelize + relasi
+│   ├── routes/               # Definisi endpoint
+│   ├── seeders/              # Data awal
+│   ├── utils/                # Helper, token, response, error
+│   ├── validators/           # Aturan validasi input
+│   ├── app.js                # Konfigurasi Express
+│   └── server.js             # Entry point lokal
+├── uploads/                  # File yang diupload
+├── .env.example
+├── vercel.json
+└── package.json
+```
+
+---
+
+## Cara Menjalankan
+
+### 1. Prasyarat
+- Node.js 18+
+- PostgreSQL 14+ (lokal) atau akun Supabase
+
+### 2. Install dependency
+
+```bash
+npm install
+```
+
+### 3. Siapkan environment variable
+
+```bash
+cp .env.example .env
+```
+
+Isi `.env`:
+
+```env
+PORT=3000
+NODE_ENV=development
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=sipus_db
+DB_USER=postgres
+DB_PASSWORD=password_database_anda
+
+JWT_SECRET=string_random_panjang
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_SECRET=string_random_lain
+JWT_REFRESH_EXPIRES_IN=7d
+
+MAX_FILE_SIZE_MB=2
+CORS_ORIGINS=*
+```
+
+### 4. Buat database
+
+```bash
+createdb sipus_db
+# atau lewat psql: CREATE DATABASE sipus_db;
+```
+
+### 5. Isi data awal
+
+```bash
+npm run seed
+```
+
+### 6. Jalankan server
+
+```bash
+npm run dev
+```
+
+| Alamat | Keterangan |
+|---|---|
+| `http://localhost:3000` | Info API |
+| `http://localhost:3000/api-docs` | Dokumentasi Swagger UI |
+| `http://localhost:3000/api-docs.json` | File OpenAPI (impor ke Postman) |
+
+---
+
+## Akun Demo
+
+Tersedia setelah menjalankan `npm run seed`.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@sipus.test` | `Admin123!` |
+| Petugas | `petugas@sipus.test` | `Petugas123!` |
+| Siswa | `siswa@sipus.test` | `Siswa123!` |
+| Siswa | `siti@sipus.test` | `Siswa123!` |
+
+---
+
+## Daftar Endpoint
+
+### Auth
+| Method | Endpoint | Akses |
+|---|---|---|
+| POST | `/api/auth/register` | Publik |
+| POST | `/api/auth/login` | Publik |
+| POST | `/api/auth/refresh-token` | Publik |
+| POST | `/api/auth/logout` | Login |
+| GET | `/api/auth/me` | Login |
+
+### Buku
+| Method | Endpoint | Akses |
+|---|---|---|
+| GET | `/api/books` | Login |
+| GET | `/api/books/:id` | Login |
+| POST | `/api/books` | Admin, Petugas |
+| PUT | `/api/books/:id` | Admin, Petugas |
+| DELETE | `/api/books/:id` | Admin |
+| POST | `/api/books/:id/cover` | Admin, Petugas |
+
+### Penulis
+| Method | Endpoint | Akses |
+|---|---|---|
+| GET | `/api/authors` | Login |
+| GET | `/api/authors/:id` | Login |
+| POST | `/api/authors` | Admin, Petugas |
+| PUT | `/api/authors/:id` | Admin, Petugas |
+| DELETE | `/api/authors/:id` | Admin |
+
+### Kategori
+| Method | Endpoint | Akses |
+|---|---|---|
+| GET | `/api/categories` | Login |
+| GET | `/api/categories/:id` | Login |
+| POST | `/api/categories` | Admin, Petugas |
+| PUT | `/api/categories/:id` | Admin, Petugas |
+| DELETE | `/api/categories/:id` | Admin |
+
+### Peminjaman
+| Method | Endpoint | Akses |
+|---|---|---|
+| GET | `/api/loans` | Login (siswa: miliknya) |
+| GET | `/api/loans/:id` | Login (siswa: miliknya) |
+| POST | `/api/loans` | Login |
+| PUT | `/api/loans/:id/return` | Login (siswa: miliknya) |
+| PUT | `/api/loans/:id` | Admin, Petugas |
+| DELETE | `/api/loans/:id` | Admin |
+
+### Denda
+| Method | Endpoint | Akses |
+|---|---|---|
+| GET | `/api/fines` | Login (siswa: miliknya) |
+| GET | `/api/fines/:id` | Login (siswa: miliknya) |
+| POST | `/api/fines` | Admin, Petugas |
+| PUT | `/api/fines/:id` | Admin, Petugas |
+| PUT | `/api/fines/:id/pay` | Login (siswa: miliknya) |
+| DELETE | `/api/fines/:id` | Admin |
+
+### Antrean
+| Method | Endpoint | Akses |
+|---|---|---|
+| GET | `/api/reservations` | Login (siswa: miliknya) |
+| GET | `/api/reservations/:id` | Login (siswa: miliknya) |
+| POST | `/api/reservations` | Login |
+| PUT | `/api/reservations/:id` | Admin, Petugas |
+| DELETE | `/api/reservations/:id` | Login (pemilik) |
+
+### Ulasan
+| Method | Endpoint | Akses |
+|---|---|---|
+| GET | `/api/reviews` | Login |
+| GET | `/api/reviews/summary/:bookId` | Login |
+| GET | `/api/reviews/:id` | Login |
+| POST | `/api/reviews` | Login |
+| PUT | `/api/reviews/:id` | Pemilik / Admin |
+| DELETE | `/api/reviews/:id` | Pemilik / Admin |
+
+### Pengguna
+| Method | Endpoint | Akses |
+|---|---|---|
+| GET | `/api/users` | Admin |
+| GET | `/api/users/:id` | Admin |
+| POST | `/api/users` | Admin |
+| PUT | `/api/users/:id` | Admin |
+| DELETE | `/api/users/:id` | Admin |
+| PUT | `/api/users/:id/activate` | Admin |
+
+---
+
+## Contoh Penggunaan
+
+### Login
+
+```bash
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@sipus.test","password":"Admin123!"}'
+```
+
+Response:
+
+```json
+{
+  "success": true,
+  "message": "Login berhasil",
+  "data": {
+    "user": { "id": 1, "name": "Administrator Sekolah", "role": "admin" },
+    "accessToken": "eyJhbGciOiJIUzI1NiIs...",
+    "refreshToken": "eyJhbGciOiJIUzI1NiIs...",
+    "expiresIn": "15m"
+  }
+}
+```
+
+### Cari buku
+
+```bash
+curl "http://localhost:3000/api/books?search=laskar&available=true" \
+  -H "Authorization: Bearer <accessToken>"
+```
+
+### Pinjam buku
+
+```bash
+curl -X POST http://localhost:3000/api/loans \
+  -H "Authorization: Bearer <accessToken>" \
+  -H "Content-Type: application/json" \
+  -d '{"book_id":1}'
+```
+
+### Kembalikan buku
+
+```bash
+curl -X PUT http://localhost:3000/api/loans/1/return \
+  -H "Authorization: Bearer <accessToken>"
+```
+
+### Upload cover buku
+
+```bash
+curl -X POST http://localhost:3000/api/books/1/cover \
+  -H "Authorization: Bearer <accessToken>" \
+  -F "cover=@sampul.jpg"
+```
+
+### Format response error
+
+```json
+{
+  "success": false,
+  "message": "Data yang dikirim belum lengkap atau tidak sesuai",
+  "details": [
+    { "field": "email", "message": "Format email tidak valid" }
+  ]
+}
+```
+
+---
+
+## Aturan Bisnis
+
+| Aturan | Nilai |
+|---|---|
+| Lama peminjaman | 7 hari |
+| Denda keterlambatan | Rp1.000 / hari |
+| Maksimal buku aktif per siswa | 3 |
+| Lama antrean berlaku saat buku siap | 2 hari |
+| Ukuran maksimal cover | 2 MB (jpg, png, webp) |
+| Masa berlaku access token | 15 menit |
+| Masa berlaku refresh token | 7 hari |
+
+Aturan tambahan:
+- Buku yang sedang dipinjam tidak bisa dihapus
+- Penulis dan kategori yang masih dipakai buku tidak bisa dihapus
+- Siswa dengan denda belum lunas tidak bisa meminjam buku baru
+- Ulasan hanya boleh dari siswa yang pernah meminjam buku tersebut
+- Admin tidak bisa menonaktifkan akunnya sendiri
+
+---
+
+## Dokumentasi & Diagram
+
+| Dokumen | Lokasi | Cara lihat |
+|---|---|---|
+| Swagger UI | `/api-docs` | Buka di browser setelah server jalan |
+| OpenAPI JSON | `docs/openapi.json` | Impor ke Postman/Insomnia |
+| ERD | `docs/erd.md` | Salin blok Mermaid ke mermaid.live |
+| Use Case | `docs/use-case.md` | Salin blok Mermaid ke mermaid.live |
+
+> Gambar ERD dan Use Case yang sudah diekspor diunggah ke Google Docs dan link-nya dilampirkan pada saat pengumpulan.
+
+---
+
+## Deployment
+
+### Database (Supabase)
+1. Buat project di [supabase.com](https://supabase.com)
+2. Ambil kredensial dari **Project Settings → Database**
+3. Jalankan `npm run seed` dengan `.env` produksi untuk membuat tabel & data awal
+
+### Backend (Vercel)
+1. Push repository ke GitHub
+2. Import project di [vercel.com](https://vercel.com)
+3. Tambahkan environment variable:
+   - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+   - `JWT_SECRET`, `JWT_REFRESH_SECRET`
+   - `NODE_ENV=production`
+   - `CORS_ORIGINS=https://domain-anda.vercel.app`
+4. Deploy
+
+Endpoint setelah deploy:
+
+| Alamat | Keterangan |
+|---|---|
+| `https://sipus-api.vercel.app/` | Info API |
+| `https://sipus-api.vercel.app/api-docs` | Dokumentasi Swagger |
+| `https://sipus-api.vercel.app/api/books` | Contoh endpoint |
+
+> Catatan: folder `uploads/` bersifat sementara di Vercel (serverless). Untuk production, disarankan memakai cloud storage seperti Supabase Storage atau Cloudinary.
+
+---
+
+## Progress Pengerjaan
+
+| Minggu | Tanggal | Pekerjaan | Status |
+|---|---|---|---|
+| 1 | Minggu ke-1 | Inisialisasi project, standar kode, koneksi database, model user, model perpustakaan, seeder | Selesai |
+| 2 | Minggu ke-2 | Register & login, refresh token, hak akses role, error handling, CRUD buku + pencarian, upload cover | Selesai |
+| 3 | Minggu ke-3 | CRUD penulis & kategori, peminjaman, pengembalian + denda otomatis, denda | Selesai |
+| 4 | Minggu ke-4 | Antrean, ulasan & rating, manajemen pengguna, validasi input, keamanan | Selesai |
+| 5 | Minggu ke-5 | Swagger, konfigurasi deploy Vercel, ERD & use case, README | Selesai |
+### Riwayat Commit
+
+Pengerjaan dilakukan bertahap minimal 25 commit (total 26 commit), tidak di-push sekaligus.
+
+| # | Commit | Keterangan |
+|---|---|---|
+| 1 | `chore: init project express + struktur folder src` | Inisialisasi project dan struktur folder |
+| 2 | `chore: setup eslint prettier editorconfig` | Standar penulisan kode |
+| 3 | `feat: menyambungkan aplikasi ke database PostgreSQL` | Koneksi database lewat Sequelize |
+| 4 | `feat: membuat tabel user beserta keamanan password` | Model user + bcrypt + role |
+| 5 | `feat: membuat semua tabel perpustakaan dan menghubungkannya` | 8 tabel + relasi |
+| 6 | `feat: mengisi database dengan data awal perpustakaan` | Seeder data demo |
+| 7 | `feat: membuat fitur daftar akun dan login` | Register & login JWT |
+| 8 | `feat: menambah refresh token, logout, dan lihat profil` | Refresh token rotation |
+| 9 | `feat: membatasi akses endpoint sesuai role pengguna` | Middleware RBAC |
+| 10 | `feat: menambahkan penanganan error yang rapi` | Global error handler |
+| 11 | `feat: membuat fitur kelola buku lengkap dengan pencarian` | CRUDS buku |
+| 12 | `feat: menambah upload cover buku` | Multer upload |
+| 13 | `feat: membuat fitur kelola penulis buku` | CRUDS penulis |
+| 14 | `feat: membuat fitur kelola kategori buku` | CRUDS kategori |
+| 15 | `feat: membuat fitur peminjaman buku` | Peminjaman + transaksi DB |
+| 16 | `feat: membuat fitur pengembalian buku dan denda otomatis` | Pengembalian + denda |
+| 17 | `feat: membuat fitur denda keterlambatan` | CRUDS denda + pembayaran |
+| 18 | `feat: membuat fitur antrean ketika buku habis` | Reservasi |
+| 19 | `feat: membuat fitur ulasan dan rating buku` | CRUDS ulasan |
+| 20 | `feat: membuat fitur kelola akun pengguna oleh admin` | Manajemen user |
+| 21 | `feat: menambahkan pengecekan data di semua endpoint` | Validasi input |
+| 22 | `feat: menambahkan lapisan keamanan pada server` | Helmet, CORS, rate limit |
+| 23 | `docs: menambahkan dokumentasi API dengan Swagger` | OpenAPI + Swagger UI |
+| 24 | `chore: menyiapkan project agar bisa online di Vercel` | Deployment |
+| 25 | `docs: menambahkan ERD dan use case diagram` | Diagram wajib |
+| 26 | `docs: menulis README lengkap dengan progress dan daftar endpoint` | Dokumentasi project |
+
+---
+
+## Lisensi
+
+MIT — dibuat untuk keperluan akademik.
