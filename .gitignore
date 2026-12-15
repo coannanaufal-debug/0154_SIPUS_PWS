@@ -1,8 +1,22 @@
+# Dependency
 node_modules/
+
+# Environment variable (jangan pernah di-commit)
 .env
+.env.local
+.env.*.local
+
+# File upload dari pengguna
 uploads/*
 !uploads/.gitkeep
+
+# Log & cache
 *.log
-.vercel
-.DS_Store
 coverage/
+
+# Konfigurasi Vercel lokal
+.vercel
+
+# Sistem operasi
+.DS_Store
+Thumbs.db

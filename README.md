@@ -2,7 +2,11 @@
 
 REST API untuk sistem perpustakaan sekolah. Dibuat untuk **Final Project mata kuliah Pengembangan Web Service**.
 
-Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambatan, antrean buku, dan ulasan buku — lengkap dengan autentikasi JWT, hak akses berbasis role, dokumentasi Swagger, dan siap di-deploy ke Vercel dengan database Supabase.
+Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambatan, antrean buku, dan ulasan buku — lengkap dengan autentikasi JWT, hak akses berbasis role, dokumentasi Swagger, dan sudah berjalan online di Vercel dengan database Supabase.
+
+- **API online:** https://sipus-api.vercel.app
+- **Dokumentasi API:** https://sipus-api.vercel.app/api-docs
+- **Repository:** https://github.com/coannanaufal-debug/0154_SIPUS_PWS
 
 ---
 
@@ -408,30 +412,59 @@ Aturan tambahan:
 
 ## Deployment
 
-### Database (Supabase)
-1. Buat project di [supabase.com](https://supabase.com)
-2. Ambil kredensial dari **Project Settings → Database**
-3. Jalankan `npm run seed` dengan `.env` produksi untuk membuat tabel & data awal
-
-### Backend (Vercel)
-1. Push repository ke GitHub
-2. Import project di [vercel.com](https://vercel.com)
-3. Tambahkan environment variable:
-   - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
-   - `JWT_SECRET`, `JWT_REFRESH_SECRET`
-   - `NODE_ENV=production`
-   - `CORS_ORIGINS=https://domain-anda.vercel.app`
-4. Deploy
-
-Endpoint setelah deploy:
+Aplikasi sudah berjalan online:
 
 | Alamat | Keterangan |
 |---|---|
-| `https://sipus-api.vercel.app/` | Info API |
-| `https://sipus-api.vercel.app/api-docs` | Dokumentasi Swagger |
-| `https://sipus-api.vercel.app/api/books` | Contoh endpoint |
+| https://sipus-api.vercel.app/ | Info API |
+| https://sipus-api.vercel.app/api-docs | Dokumentasi Swagger (bisa dicoba langsung) |
+| https://sipus-api.vercel.app/api/books | Contoh endpoint |
+| https://github.com/coannanaufal-debug/0154_SIPUS_PWS | Repository GitHub |
 
-> Catatan: folder `uploads/` bersifat sementara di Vercel (serverless). Untuk production, disarankan memakai cloud storage seperti Supabase Storage atau Cloudinary.
+### Arsitektur deploy
+
+| Bagian | Layanan |
+|---|---|
+| API / backend | Vercel (serverless, region sin1) |
+| Database | Supabase PostgreSQL 17 (region sin1) |
+| Penyimpanan cover | folder sementara `/tmp` (serverless) |
+
+### Cara deploy ulang dari nol
+
+1. **Database (Supabase)**
+   - Buat project di [supabase.com](https://supabase.com)
+   - Ambil kredensial dari **Project Settings → Database** (gunakan host pooler, port `6543`)
+   - Isi `.env` lokal dengan kredensial tersebut, lalu jalankan `npm run seed` untuk membuat tabel dan data awal
+
+2. **Backend (Vercel)**
+   - Import repository GitHub di [vercel.com](https://vercel.com)
+   - Tambahkan environment variable berikut:
+
+   | Variable | Nilai |
+   |---|---|
+   | `NODE_ENV` | `production` |
+   | `DB_HOST` | host pooler Supabase |
+   | `DB_PORT` | `6543` |
+   | `DB_NAME` | `postgres` |
+   | `DB_USER` | `postgres.<project-ref>` |
+   | `DB_PASSWORD` | password database |
+   | `DB_SSL` | `true` |
+   | `JWT_SECRET` | string acak panjang |
+   | `JWT_REFRESH_SECRET` | string acak panjang lain |
+   | `JWT_EXPIRES_IN` | `15m` |
+   | `JWT_REFRESH_EXPIRES_IN` | `7d` |
+   | `CORS_ORIGINS` | `*` atau alamat web sekolah |
+   | `MAX_FILE_SIZE_MB` | `2` |
+
+   - Deploy
+
+### Catatan penting untuk production
+
+- **Paket `pg` harus dipanggil langsung** di `src/config/database.js`. Kalau hanya lewat Sequelize, Vercel tidak ikut membawa paket tersebut dan server error.
+- **`vercel.json` tidak boleh mencampur `builds` dan `functions`.** Format yang dipakai sekarang: `functions` + `rewrites`.
+- **Folder `uploads/` tidak bisa ditulisi di Vercel.** Kode otomatis memakai folder sementara `/tmp` saat terdeteksi berjalan di Vercel. File di `/tmp` hilang saat function didaur ulang, jadi untuk production sebaiknya pakai Supabase Storage atau Cloudinary.
+- **Gunakan host pooler (port `6543`) untuk Supabase.** Host langsung (`db.xxx.supabase.co`) tidak bisa dihubungi dari Vercel.
+- **Jalankan `npm run seed` dari lokal**, bukan dari Vercel, karena Vercel tidak menyediakan terminal.
 
 ---
 
@@ -447,7 +480,7 @@ Endpoint setelah deploy:
 | 6 | Minggu ke-6 | Pengujian otomatis seluruh alur, perbaikan bug, dan pengecekan jalur deploy | Selesai |
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 36 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 41 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -487,6 +520,9 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 36 commit), tidak di-push
 | 34 | `docs: menambahkan gambar ERD dan use case dalam format PNG` | Gambar diagram siap tempel |
 | 35 | `docs: memperbarui README dengan gambar diagram` | Pembaruan dokumentasi |
 | 36 | `docs: menyesuaikan README dengan jumlah commit terakhir` | Sinkronisasi dokumentasi |
+| 37 | `fix: menyesuaikan penyimpanan upload agar bisa jalan di Vercel` | Upload di serverless |
+| 38 | `fix: memperbaiki deploy agar aplikasi bisa jalan di Vercel` | Perbaikan deploy |
+| 39 | `docs: mencatat alamat online dan panduan deploy di README` | Panduan deployment |
 
 ---
 
