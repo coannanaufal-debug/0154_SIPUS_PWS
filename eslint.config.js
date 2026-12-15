@@ -5,6 +5,16 @@ module.exports = [
     ignores: ['node_modules/**', 'uploads/**', 'coverage/**', '.vercel/**'],
   },
   {
+    files: ['public/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'script',
+      globals: {
+        ...globals.browser,
+      },
+    },
+  },
+  {
     files: ['**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
