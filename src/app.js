@@ -33,7 +33,7 @@ app.use('/uploads', express.static(UPLOAD_DIR));
 
 // Tampilan web sederhana (frontend) untuk mencoba API lewat browser.
 // Hanya file statis; semua data tetap diambil dari endpoint /api.
-app.use('/web', express.static(path.join(__dirname, '..', 'public')));
+app.use('/web', express.static(path.join(__dirname, '..', 'public', 'web')));
 
 // Info aplikasi
 app.get('/', (req, res) => {
