@@ -1,13 +1,13 @@
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
-const path = require('path');
 
 const routes = require('./routes');
 const corsOptions = require('./config/cors');
 const setupSwagger = require('./config/swagger');
 const { generalLimiter } = require('./middlewares/rateLimiter');
 const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
+const { UPLOAD_DIR } = require('./middlewares/upload');
 
 const app = express();
 
@@ -28,7 +28,7 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(generalLimiter);
 
 // File yang diupload bisa diakses lewat /uploads/nama-file
-app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+app.use('/uploads', express.static(UPLOAD_DIR));
 
 // Info aplikasi
 app.get('/', (req, res) => {

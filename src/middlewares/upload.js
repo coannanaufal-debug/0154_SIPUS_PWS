@@ -9,9 +9,17 @@ const AppError = require('../utils/AppError');
  *
  * File disimpan ke folder /uploads di root project dengan nama acak
  * supaya tidak bentrok dan tidak bisa ditebak.
+ *
+ * Di Vercel (production) folder project tidak bisa ditulisi, jadi file
+ * disimpan di folder sementara server (/tmp). File di /tmp bersifat
+ * sementara; untuk penyimpanan permanen gunakan Supabase Storage/Cloudinary.
  */
 
-const UPLOAD_DIR = path.join(process.cwd(), 'uploads');
+const isServerless = Boolean(process.env.VERCEL);
+const UPLOAD_DIR = isServerless
+  ? path.join(require('os').tmpdir(), 'sipus-uploads')
+  : path.join(process.cwd(), 'uploads');
+
 if (!fs.existsSync(UPLOAD_DIR)) {
   fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 }
