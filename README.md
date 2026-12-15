@@ -444,7 +444,7 @@ Endpoint setelah deploy:
 | 6 | Minggu ke-6 | Pengujian otomatis seluruh alur, perbaikan bug, dan pengecekan jalur deploy | Selesai |
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 30 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 33 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -478,6 +478,9 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 30 commit), tidak di-push
 | 28 | `test: menambahkan pengujian otomatis untuk semua alur utama` | 67 pengujian otomatis |
 | 29 | `fix: memperbaiki beberapa bug yang ditemukan saat pengujian` | Perbaikan bug |
 | 30 | `fix: memperbaiki jalur deploy dan pengujian setelah pengecekan akhir` | Perbaikan deploy |
+| 31 | `docs: memperbarui README sesuai hasil akhir pengerjaan` | Sinkronisasi dokumentasi |
+| 32 | `test: membuat pengujian bisa dijalankan berulang tanpa bentrok` | Pengujian stabil |
+| 33 | `docs: menyinkronkan README dengan jumlah commit terakhir` | Sinkronisasi dokumentasi |
 
 ---
 
