@@ -489,7 +489,7 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 | 6 | Minggu ke-6 | Pengujian otomatis seluruh alur, perbaikan bug, dan pengecekan jalur deploy | Selesai |
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 45 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 47 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -538,6 +538,8 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 45 commit), tidak di-push
 | 43 | `docs: menambahkan alamat dan penjelasan tampilan web` | Dokumentasi web |
 | 44 | `fix: memindahkan file web agar alamat API utama tidak tertimpa` | Perbaikan jalur web |
 | 45 | `docs: menyinkronkan README dengan jumlah commit akhir` | Sinkronisasi dokumentasi |
+| 46 | `fix: memperbaiki alamat file css dan javascript pada tampilan web` | Perbaikan frontend |
+| 47 | `docs: menyinkronkan jumlah commit setelah perbaikan frontend` | Sinkronisasi dokumentasi |
 
 ---
 
