@@ -1,0 +1,948 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SIPUS API - Perpustakaan Sekolah",
+    "version": "1.0.0",
+    "description": "REST API untuk sistem perpustakaan sekolah. Menangani katalog buku, peminjaman, pengembalian, denda, antrean, dan ulasan.\n\n**Cara pakai:** login lewat `POST /api/auth/login`, lalu tekan tombol **Authorize** dan masukkan access token."
+  },
+  "servers": [
+    { "url": "/", "description": "Server saat ini" }
+  ],
+  "tags": [
+    { "name": "Auth", "description": "Daftar, login, token" },
+    { "name": "Books", "description": "Katalog buku" },
+    { "name": "Authors", "description": "Data penulis" },
+    { "name": "Categories", "description": "Kategori atau rak buku" },
+    { "name": "Loans", "description": "Peminjaman dan pengembalian" },
+    { "name": "Fines", "description": "Denda keterlambatan" },
+    { "name": "Reservations", "description": "Antrean buku habis" },
+    { "name": "Reviews", "description": "Ulasan dan rating" },
+    { "name": "Users", "description": "Manajemen akun (admin)" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Masukkan access token hasil login."
+      }
+    },
+    "schemas": {
+      "Success": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "message": { "type": "string", "example": "Berhasil" },
+          "data": { "nullable": true }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer", "example": 10 },
+          "page": { "type": "integer", "example": 1 },
+          "limit": { "type": "integer", "example": 10 },
+          "total_pages": { "type": "integer", "example": 1 }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "message": { "type": "string", "example": "Data tidak ditemukan" },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": { "type": "string" },
+                "message": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "name": { "type": "string", "example": "Budi Santoso" },
+          "email": { "type": "string", "example": "siswa@sipus.test" },
+          "role": { "type": "string", "enum": ["admin", "petugas", "siswa"] },
+          "nisn": { "type": "string", "nullable": true, "example": "0051234567" },
+          "phone": { "type": "string", "nullable": true },
+          "is_active": { "type": "boolean", "example": true },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Book": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "title": { "type": "string", "example": "Laskar Pelangi" },
+          "isbn": { "type": "string", "nullable": true, "example": "9789793062792" },
+          "author_id": { "type": "integer", "example": 1 },
+          "category_id": { "type": "integer", "example": 1 },
+          "publisher": { "type": "string", "nullable": true },
+          "publish_year": { "type": "integer", "nullable": true, "example": 2005 },
+          "shelf_code": { "type": "string", "nullable": true, "example": "NV-01" },
+          "synopsis": { "type": "string", "nullable": true },
+          "stock_total": { "type": "integer", "example": 5 },
+          "stock_available": { "type": "integer", "example": 4 },
+          "cover_path": { "type": "string", "nullable": true },
+          "is_active": { "type": "boolean", "example": true }
+        }
+      },
+      "Loan": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "user_id": { "type": "integer", "example": 3 },
+          "book_id": { "type": "integer", "example": 1 },
+          "officer_id": { "type": "integer", "nullable": true },
+          "loan_date": { "type": "string", "format": "date" },
+          "due_date": { "type": "string", "format": "date" },
+          "return_date": { "type": "string", "format": "date", "nullable": true },
+          "status": { "type": "string", "enum": ["borrowed", "returned", "overdue", "lost"] },
+          "notes": { "type": "string", "nullable": true }
+        }
+      },
+      "Fine": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "loan_id": { "type": "integer", "example": 1 },
+          "user_id": { "type": "integer", "example": 3 },
+          "days_late": { "type": "integer", "example": 2 },
+          "amount": { "type": "integer", "example": 2000 },
+          "paid_amount": { "type": "integer", "example": 0 },
+          "status": { "type": "string", "enum": ["unpaid", "partial", "paid"] },
+          "paid_at": { "type": "string", "format": "date-time", "nullable": true }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "user_id": { "type": "integer", "example": 3 },
+          "book_id": { "type": "integer", "example": 1 },
+          "rating": { "type": "integer", "minimum": 1, "maximum": 5, "example": 5 },
+          "comment": { "type": "string", "nullable": true }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Token tidak ada atau tidak valid",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Forbidden": {
+        "description": "Role tidak berhak mengakses endpoint ini",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "NotFound": {
+        "description": "Data tidak ditemukan",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "ValidationError": {
+        "description": "Data yang dikirim tidak valid",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    }
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Info aplikasi",
+        "security": [],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Daftar akun siswa baru",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password"],
+                "properties": {
+                  "name": { "type": "string", "example": "Andi Wijaya" },
+                  "email": { "type": "string", "example": "andi@sipus.test" },
+                  "password": { "type": "string", "example": "Andi12345" },
+                  "nisn": { "type": "string", "example": "0051234569" },
+                  "phone": { "type": "string", "example": "081200000005" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Akun berhasil dibuat" },
+          "409": { "description": "Email sudah terdaftar" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login dan dapatkan access token",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "admin@sipus.test" },
+                  "password": { "type": "string", "example": "Admin123!" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": { "$ref": "#/components/schemas/User" },
+                        "accessToken": { "type": "string" },
+                        "refreshToken": { "type": "string" },
+                        "expiresIn": { "type": "string", "example": "15m" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Email atau password salah" }
+        }
+      }
+    },
+    "/api/auth/refresh-token": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Minta access token baru",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["refreshToken"],
+                "properties": { "refreshToken": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Token baru diterbitkan" },
+          "401": { "description": "Refresh token tidak valid" }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Logout dan hapus refresh token",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Logout berhasil" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Profil pengguna yang sedang login",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Success" } } }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/books": {
+      "get": {
+        "tags": ["Books"],
+        "summary": "Daftar buku (cari, filter, pagination)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" }, "description": "Cari judul atau ISBN" },
+          { "name": "category_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "author_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "available", "in": "query", "schema": { "type": "boolean" }, "description": "Hanya yang stoknya tersedia" },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["title", "publish_year", "created_at", "stock_available"] } },
+          { "name": "order", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"] } }
+        ],
+        "responses": { "200": { "description": "Daftar buku" }, "401": { "$ref": "#/components/responses/Unauthorized" } }
+      },
+      "post": {
+        "tags": ["Books"],
+        "summary": "Tambah buku (admin & petugas)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["title", "author_id", "category_id"],
+                "properties": {
+                  "title": { "type": "string", "example": "Buku Baru" },
+                  "isbn": { "type": "string", "example": "9786230000003" },
+                  "author_id": { "type": "integer", "example": 1 },
+                  "category_id": { "type": "integer", "example": 1 },
+                  "publisher": { "type": "string" },
+                  "publish_year": { "type": "integer", "example": 2024 },
+                  "shelf_code": { "type": "string", "example": "NV-10" },
+                  "synopsis": { "type": "string" },
+                  "stock_total": { "type": "integer", "example": 3 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Buku ditambahkan" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationError" }
+        }
+      }
+    },
+    "/api/books/{id}": {
+      "get": {
+        "tags": ["Books"],
+        "summary": "Detail buku",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "$ref": "#/components/responses/NotFound" } }
+      },
+      "put": {
+        "tags": ["Books"],
+        "summary": "Ubah data buku (admin & petugas)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "isbn": { "type": "string" },
+                  "author_id": { "type": "integer" },
+                  "category_id": { "type": "integer" },
+                  "publisher": { "type": "string" },
+                  "publish_year": { "type": "integer" },
+                  "shelf_code": { "type": "string" },
+                  "synopsis": { "type": "string" },
+                  "stock_total": { "type": "integer" },
+                  "is_active": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK" }, "404": { "$ref": "#/components/responses/NotFound" } }
+      },
+      "delete": {
+        "tags": ["Books"],
+        "summary": "Hapus buku (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Buku dihapus" },
+          "409": { "description": "Buku masih dipinjam" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/books/{id}/cover": {
+      "post": {
+        "tags": ["Books"],
+        "summary": "Upload cover buku (admin & petugas)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": { "cover": { "type": "string", "format": "binary" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Cover tersimpan" },
+          "413": { "description": "Ukuran file terlalu besar" }
+        }
+      }
+    },
+    "/api/authors": {
+      "get": {
+        "tags": ["Authors"],
+        "summary": "Daftar penulis",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Authors"],
+        "summary": "Tambah penulis (admin & petugas)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "example": "Habiburrahman El Shirazy" },
+                  "nationality": { "type": "string", "example": "Indonesia" },
+                  "birth_year": { "type": "integer", "example": 1976 },
+                  "bio": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Ditambahkan" } }
+      }
+    },
+    "/api/authors/{id}": {
+      "get": {
+        "tags": ["Authors"],
+        "summary": "Detail penulis",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "$ref": "#/components/responses/NotFound" } }
+      },
+      "put": {
+        "tags": ["Authors"],
+        "summary": "Ubah penulis (admin & petugas)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "OK" } }
+      },
+      "delete": {
+        "tags": ["Authors"],
+        "summary": "Hapus penulis (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "409": { "description": "Masih punya buku" } }
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "tags": ["Categories"],
+        "summary": "Daftar kategori",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Categories"],
+        "summary": "Tambah kategori (admin & petugas)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "example": "Komik" },
+                  "description": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Ditambahkan" } }
+      }
+    },
+    "/api/categories/{id}": {
+      "get": {
+        "tags": ["Categories"],
+        "summary": "Detail kategori",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "put": {
+        "tags": ["Categories"],
+        "summary": "Ubah kategori (admin & petugas)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "OK" } }
+      },
+      "delete": {
+        "tags": ["Categories"],
+        "summary": "Hapus kategori (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "409": { "description": "Masih dipakai buku" } }
+      }
+    },
+    "/api/loans": {
+      "get": {
+        "tags": ["Loans"],
+        "summary": "Daftar peminjaman",
+        "description": "Siswa hanya melihat peminjamannya sendiri.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["borrowed", "returned", "overdue", "lost"] } },
+          { "name": "user_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "book_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "overdue", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Loans"],
+        "summary": "Pinjam buku",
+        "description": "Stok berkurang otomatis. Maksimal 3 buku aktif per siswa, dan tidak boleh ada denda yang belum dibayar.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["book_id"],
+                "properties": {
+                  "book_id": { "type": "integer", "example": 1 },
+                  "user_id": { "type": "integer", "description": "Diisi petugas bila meminjamkan untuk siswa" },
+                  "notes": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Peminjaman berhasil" },
+          "409": { "description": "Stok habis atau sudah mencapai batas pinjam" },
+          "403": { "description": "Masih ada denda belum dibayar" }
+        }
+      }
+    },
+    "/api/loans/{id}": {
+      "get": {
+        "tags": ["Loans"],
+        "summary": "Detail peminjaman",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      },
+      "put": {
+        "tags": ["Loans"],
+        "summary": "Ubah catatan / tandai hilang (admin & petugas)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["borrowed", "returned", "overdue", "lost"] },
+                  "notes": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK" } }
+      },
+      "delete": {
+        "tags": ["Loans"],
+        "summary": "Hapus riwayat peminjaman (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "409": { "description": "Peminjaman masih aktif" } }
+      }
+    },
+    "/api/loans/{id}/return": {
+      "put": {
+        "tags": ["Loans"],
+        "summary": "Kembalikan buku",
+        "description": "Stok bertambah kembali. Bila terlambat, denda dibuat otomatis Rp1.000 per hari.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Buku dikembalikan" },
+          "409": { "description": "Sudah dikembalikan sebelumnya" }
+        }
+      }
+    },
+    "/api/fines": {
+      "get": {
+        "tags": ["Fines"],
+        "summary": "Daftar denda",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["unpaid", "partial", "paid"] } },
+          { "name": "user_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "loan_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Fines"],
+        "summary": "Buat denda manual (admin & petugas)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["loan_id"],
+                "properties": {
+                  "loan_id": { "type": "integer" },
+                  "days_late": { "type": "integer", "example": 2 },
+                  "amount": { "type": "integer", "example": 5000 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Denda dibuat" }, "409": { "description": "Sudah ada denda" } }
+      }
+    },
+    "/api/fines/{id}": {
+      "get": {
+        "tags": ["Fines"],
+        "summary": "Detail denda",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "put": {
+        "tags": ["Fines"],
+        "summary": "Ubah nominal denda (admin & petugas)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "days_late": { "type": "integer" }, "amount": { "type": "integer" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK" } }
+      },
+      "delete": {
+        "tags": ["Fines"],
+        "summary": "Hapus denda (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/fines/{id}/pay": {
+      "put": {
+        "tags": ["Fines"],
+        "summary": "Bayar denda (bisa sebagian)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["amount"],
+                "properties": { "amount": { "type": "integer", "example": 1000 } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Pembayaran diterima" },
+          "422": { "description": "Jumlah pembayaran tidak sesuai" }
+        }
+      }
+    },
+    "/api/reservations": {
+      "get": {
+        "tags": ["Reservations"],
+        "summary": "Daftar antrean",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["waiting", "ready", "fulfilled", "cancelled"] } },
+          { "name": "book_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "user_id", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Reservations"],
+        "summary": "Masuk antrean saat buku habis",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["book_id"],
+                "properties": { "book_id": { "type": "integer" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Masuk antrean" },
+          "400": { "description": "Stok masih tersedia" },
+          "409": { "description": "Sudah ada di antrean" }
+        }
+      }
+    },
+    "/api/reservations/{id}": {
+      "get": {
+        "tags": ["Reservations"],
+        "summary": "Detail antrean",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "put": {
+        "tags": ["Reservations"],
+        "summary": "Ubah status antrean (admin & petugas)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["status"],
+                "properties": {
+                  "status": { "type": "string", "enum": ["waiting", "ready", "fulfilled", "cancelled"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK" } }
+      },
+      "delete": {
+        "tags": ["Reservations"],
+        "summary": "Batalkan antrean",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/reviews": {
+      "get": {
+        "tags": ["Reviews"],
+        "summary": "Daftar ulasan",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "book_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "user_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "rating", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 5 } }
+        ],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "post": {
+        "tags": ["Reviews"],
+        "summary": "Tulis ulasan buku",
+        "description": "Hanya bisa mengulas buku yang pernah dipinjam. Satu ulasan per buku.",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["book_id", "rating"],
+                "properties": {
+                  "book_id": { "type": "integer", "example": 1 },
+                  "rating": { "type": "integer", "minimum": 1, "maximum": 5, "example": 5 },
+                  "comment": { "type": "string", "example": "Bukunya bagus dan mudah dipahami" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Ulasan dibuat" },
+          "403": { "description": "Belum pernah meminjam buku ini" },
+          "409": { "description": "Sudah pernah mengulas" }
+        }
+      }
+    },
+    "/api/reviews/summary/{bookId}": {
+      "get": {
+        "tags": ["Reviews"],
+        "summary": "Ringkasan rating buku",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "bookId", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Rata-rata dan sebaran bintang" } }
+      }
+    },
+    "/api/reviews/{id}": {
+      "get": {
+        "tags": ["Reviews"],
+        "summary": "Detail ulasan",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" } }
+      },
+      "put": {
+        "tags": ["Reviews"],
+        "summary": "Ubah ulasan sendiri",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+                  "comment": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "OK" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      },
+      "delete": {
+        "tags": ["Reviews"],
+        "summary": "Hapus ulasan sendiri (atau oleh admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Daftar pengguna (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "role", "in": "query", "schema": { "type": "string", "enum": ["admin", "petugas", "siswa"] } },
+          { "name": "is_active", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "OK" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      },
+      "post": {
+        "tags": ["Users"],
+        "summary": "Buat akun baru (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string" },
+                  "password": { "type": "string" },
+                  "role": { "type": "string", "enum": ["admin", "petugas", "siswa"] },
+                  "nisn": { "type": "string" },
+                  "phone": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Akun dibuat" }, "409": { "description": "Email sudah ada" } }
+      }
+    },
+    "/api/users/{id}": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Detail pengguna + statistik (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "$ref": "#/components/responses/NotFound" } }
+      },
+      "put": {
+        "tags": ["Users"],
+        "summary": "Ubah data pengguna (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "OK" } }
+      },
+      "delete": {
+        "tags": ["Users"],
+        "summary": "Nonaktifkan akun (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": {
+          "200": { "description": "Akun dinonaktifkan" },
+          "409": { "description": "Masih punya peminjaman aktif" }
+        }
+      }
+    },
+    "/api/users/{id}/activate": {
+      "put": {
+        "tags": ["Users"],
+        "summary": "Aktifkan kembali akun (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Akun aktif kembali" } }
+      }
+    }
+  }
+}

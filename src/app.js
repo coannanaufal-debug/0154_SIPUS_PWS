@@ -5,6 +5,7 @@ const path = require('path');
 
 const routes = require('./routes');
 const corsOptions = require('./config/cors');
+const setupSwagger = require('./config/swagger');
 const { generalLimiter } = require('./middlewares/rateLimiter');
 const { errorHandler, notFoundHandler } = require('./middlewares/errorHandler');
 
@@ -40,6 +41,9 @@ app.get('/', (req, res) => {
 
 // Semua endpoint API
 app.use('/api', routes);
+
+// Dokumentasi API (Swagger UI)
+setupSwagger(app);
 
 // 404 untuk endpoint yang tidak ada
 app.use(notFoundHandler);
