@@ -1,0 +1,27 @@
+{
+  "name": "sipus-api",
+  "version": "1.0.0",
+  "description": "SIPUS API - REST API Perpustakaan Sekolah. Final Project Pengembangan Web Service",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed": "node src/seeders/seed.js"
+  },
+  "keywords": [
+    "express",
+    "sequelize",
+    "postgresql",
+    "perpustakaan",
+    "web-service"
+  ],
+  "author": "Naufal",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
