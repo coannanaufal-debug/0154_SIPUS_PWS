@@ -1,4 +1,7 @@
 const { Sequelize } = require('sequelize');
+// Dimuat langsung supaya Vercel ikut membawa paket pg ke serverless.
+// Sequelize biasanya memuat pg secara dinamis, cara itu tidak terbaca Vercel.
+const pg = require('pg');
 
 /**
  * Satu instance Sequelize dipakai bersama seluruh aplikasi.
@@ -13,6 +16,7 @@ const sequelize = new Sequelize(
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT) || 5432,
     dialect: 'postgres',
+    dialectModule: pg,
     logging: process.env.NODE_ENV === 'development' ? (msg) => console.log(`[sql] ${msg}`) : false,
     pool: {
       max: 5,
