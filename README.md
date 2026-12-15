@@ -489,7 +489,7 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 | 6 | Minggu ke-6 | Pengujian otomatis seluruh alur, perbaikan bug, dan pengecekan jalur deploy | Selesai |
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 40 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 45 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -533,6 +533,11 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 40 commit), tidak di-push
 | 38 | `fix: memperbaiki deploy agar aplikasi bisa jalan di Vercel` | Perbaikan deploy |
 | 39 | `docs: mencatat alamat online dan panduan deploy di README` | Panduan deployment |
 | 40 | `docs: membetulkan jumlah total commit di README` | Sinkronisasi dokumentasi |
+| 41 | `feat: menambahkan tampilan web untuk mencoba API` | Frontend |
+| 42 | `chore: menyesuaikan eslint untuk kode javascript di browser` | Konfigurasi lint |
+| 43 | `docs: menambahkan alamat dan penjelasan tampilan web` | Dokumentasi web |
+| 44 | `fix: memindahkan file web agar alamat API utama tidak tertimpa` | Perbaikan jalur web |
+| 45 | `docs: menyinkronkan README dengan jumlah commit akhir` | Sinkronisasi dokumentasi |
 
 ---
 
