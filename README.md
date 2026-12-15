@@ -99,7 +99,8 @@ Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambat
 ├── docs/
 │   ├── openapi.json          # Spesifikasi OpenAPI 3.0 (27 endpoint)
 │   ├── erd.md                # Entity Relationship Diagram (Mermaid)
-│   └── use-case.md           # Use Case Diagram (Mermaid)
+│   ├── use-case.md           # Use Case Diagram (Mermaid)
+│   └── diagrams/             # Gambar ERD & use case (PNG dan SVG)
 ├── src/
 │   ├── config/               # Koneksi DB, CORS, Swagger
 │   ├── controllers/          # Logika setiap fitur
@@ -398,6 +399,8 @@ Aturan tambahan:
 | OpenAPI JSON | `docs/openapi.json` | Impor ke Postman/Insomnia |
 | ERD | `docs/erd.md` | Salin blok Mermaid ke mermaid.live |
 | Use Case | `docs/use-case.md` | Salin blok Mermaid ke mermaid.live |
+| ERD (gambar) | `docs/diagrams/erd.png` | Langsung tempel ke Google Docs |
+| Use Case (gambar) | `docs/diagrams/use-case.png` | Langsung tempel ke Google Docs |
 
 > Gambar ERD dan Use Case yang sudah diekspor diunggah ke Google Docs dan link-nya dilampirkan pada saat pengumpulan.
 
