@@ -164,9 +164,10 @@ async function req(method, path, body, token, isForm = false) {
     `status=${delAuthor.status}`
   );
 
-  const newCat = await req('POST', '/api/categories', { name: 'Kategori Uji' }, adminToken);
-  check('Tambah kategori berhasil', newCat.status === 201);
-  const dupCat = await req('POST', '/api/categories', { name: 'Kategori Uji' }, adminToken);
+  const catName = `Kategori Uji ${Date.now()}`;
+  const newCat = await req('POST', '/api/categories', { name: catName }, adminToken);
+  check('Tambah kategori berhasil', newCat.status === 201, `status=${newCat.status}`);
+  const dupCat = await req('POST', '/api/categories', { name: catName }, adminToken);
   check('Kategori duplikat ditolak (409)', dupCat.status === 409, `status=${dupCat.status}`);
 
   const loan = await req('POST', '/api/loans', { book_id: 2 }, siswaToken);
@@ -214,7 +215,7 @@ async function req(method, path, body, token, isForm = false) {
     `status=${doubleReturn.status}`
   );
 
-  const { sequelize } = require('./src/models');
+  const { sequelize } = require('../src/models');
   const lateBook = await req(
     'POST',
     '/api/books',

@@ -20,9 +20,10 @@ const sequelize = new Sequelize(
       acquire: 30000,
       idle: 10000,
     },
-    // Supabase / layanan cloud PostgreSQL mewajibkan SSL
+    // Supabase / layanan cloud PostgreSQL mewajibkan SSL.
+    // Bisa dipaksa lewat DB_SSL=true atau dimatikan lewat DB_SSL=false.
     dialectOptions:
-      process.env.NODE_ENV === 'production' || process.env.DB_SSL === 'true'
+      process.env.DB_SSL === 'true' || (process.env.NODE_ENV === 'production' && process.env.DB_SSL !== 'false')
         ? { ssl: { require: true, rejectUnauthorized: false } }
         : {},
     define: {

@@ -15,29 +15,29 @@ const passThrough = (req, res, next) => next();
 const generalLimiter = isTest
   ? passThrough
   : rateLimit({
-      windowMs: 15 * 60 * 1000,
-      max: 100,
-      standardHeaders: true,
-      legacyHeaders: false,
-      message: {
-        success: false,
-        message: 'Terlalu banyak permintaan dari alamat ini. Coba lagi dalam 15 menit.',
-      },
-    });
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      success: false,
+      message: 'Terlalu banyak permintaan dari alamat ini. Coba lagi dalam 15 menit.',
+    },
+  });
 
 // Batas khusus login/register: 10 percobaan per 15 menit
 const authLimiter = isTest
   ? passThrough
   : rateLimit({
-      windowMs: 15 * 60 * 1000,
-      max: 10,
-      standardHeaders: true,
-      legacyHeaders: false,
-      skipSuccessfulRequests: true,
-      message: {
-        success: false,
-        message: 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.',
-      },
-    });
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    message: {
+      success: false,
+      message: 'Terlalu banyak percobaan login. Coba lagi dalam 15 menit.',
+    },
+  });
 
 module.exports = { generalLimiter, authLimiter };

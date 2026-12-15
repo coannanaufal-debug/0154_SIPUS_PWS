@@ -14,7 +14,6 @@ let isReady = false;
 
 /**
  * Menyiapkan koneksi database sekali saja per instance function.
- * Sync tidak dijalankan di production; tabel dibuat dari lokal/seed.
  */
 async function ensureDatabase() {
   if (isReady) return;
@@ -27,10 +26,24 @@ module.exports = async (req, res) => {
     await ensureDatabase();
   } catch (error) {
     console.error('[vercel] gagal terhubung ke database:', error.message);
-    return res.status(503).json({
-      success: false,
-      message: 'Database sedang tidak dapat dihubungi',
-    });
+
+    // Di Vercel, res adalah response Node biasa (belum diolah Express),
+    // jadi dipakai cara standar Node agar tidak error.
+    if (typeof res.status === 'function') {
+      return res.status(503).json({
+        success: false,
+        message: 'Database sedang tidak dapat dihubungi',
+      });
+    }
+
+    res.statusCode = 503;
+    res.setHeader('Content-Type', 'application/json');
+    return res.end(
+      JSON.stringify({
+        success: false,
+        message: 'Database sedang tidak dapat dihubungi',
+      })
+    );
   }
 
   return app(req, res);

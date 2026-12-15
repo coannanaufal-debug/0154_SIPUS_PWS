@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { sequelize, User, Author, Category, Book, Loan, Fine, Review, Reservation } = require('../models');
+const { sequelize, User, Author, Category, Book, Loan, Review } = require('../models');
 
 /**
  * Seeder: mengisi database dengan data awal supaya project bisa langsung
