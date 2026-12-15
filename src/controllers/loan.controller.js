@@ -213,8 +213,11 @@ async function returnLoan(req, res, next) {
 
     const returnDate = new Date();
     const dueDate = new Date(loan.due_date);
-    const diffMs = returnDate - dueDate;
-    const daysLate = diffMs > 0 ? Math.ceil(diffMs / (1000 * 60 * 60 * 24)) : 0;
+    // Hitung selisih hari berdasarkan tanggal saja (tanpa jam) supaya hasilnya
+    // tidak terpengaruh zona waktu server.
+    const toDateOnly = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    const diffDays = Math.floor((toDateOnly(returnDate) - toDateOnly(dueDate)) / (1000 * 60 * 60 * 24));
+    const daysLate = diffDays > 0 ? diffDays : 0;
 
     await loan.update(
       {

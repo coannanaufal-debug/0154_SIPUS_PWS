@@ -59,16 +59,16 @@ async function seed() {
     await sequelize.authenticate();
     console.log('[seed] terhubung ke database');
 
-    // Urutan hapus mengikuti foreign key (anak dulu, induk belakangan)
-    await Reservation.destroy({ where: {}, truncate: true, cascade: true });
-    await Review.destroy({ where: {}, truncate: true, cascade: true });
-    await Fine.destroy({ where: {}, truncate: true, cascade: true });
-    await Loan.destroy({ where: {}, truncate: true, cascade: true });
-    await Book.destroy({ where: {}, truncate: true, cascade: true });
-    await Category.destroy({ where: {}, truncate: true, cascade: true });
-    await Author.destroy({ where: {}, truncate: true, cascade: true });
-    await User.destroy({ where: {}, truncate: true, cascade: true });
-    console.log('[seed] data lama dibersihkan');
+    // Buat tabel sesuai model bila belum ada
+    await sequelize.sync({ alter: false });
+    console.log('[seed] struktur tabel siap');
+
+    // Kosongkan tabel dan reset nomor ID supaya data demo selalu sama.
+    // Urutan mengikuti foreign key (anak dulu, induk belakangan).
+    await sequelize.query(
+      'TRUNCATE TABLE "reservations", "reviews", "fines", "loans", "books", "categories", "authors", "users" RESTART IDENTITY CASCADE'
+    );
+    console.log('[seed] data lama dibersihkan dan nomor ID direset');
 
     const createdUsers = await User.bulkCreate(users, { individualHooks: true });
     const createdAuthors = await Author.bulkCreate(authors);

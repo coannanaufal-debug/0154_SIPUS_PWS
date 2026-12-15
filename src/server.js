@@ -10,9 +10,10 @@ async function bootstrap() {
     await testConnection();
     console.log('[db] koneksi PostgreSQL berhasil');
 
-    // alter: false -> perubahan schema dilakukan lewat migration/seed manual,
-    // bukan otomatis saat production.
-    await sequelize.sync({ alter: process.env.NODE_ENV === 'development' });
+    // alter: false -> tabel dibuat bila belum ada, tapi tidak diubah paksa.
+    // Perubahan struktur tabel dilakukan lewat seeder/migration manual agar
+    // data yang sudah ada tidak berisiko rusak.
+    await sequelize.sync({ alter: false });
 
     app.listen(PORT, () => {
       console.log(`[server] SIPUS API berjalan di http://localhost:${PORT}`);
