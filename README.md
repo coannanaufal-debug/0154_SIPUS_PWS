@@ -111,6 +111,8 @@ Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambat
 │   ├── validators/           # Aturan validasi input
 │   ├── app.js                # Konfigurasi Express
 │   └── server.js             # Entry point lokal
+├── tests/
+│   └── e2e.js                # 67 pengujian otomatis seluruh alur
 ├── uploads/                  # File yang diupload
 ├── .env.example
 ├── vercel.json
@@ -176,6 +178,15 @@ npm run seed
 ```bash
 npm run dev
 ```
+
+### 7. Cek apakah semuanya berjalan
+
+```bash
+# server harus sedang menyala di terminal lain
+node tests/e2e.js
+```
+
+Hasil yang diharapkan: `67 lulus, 0 gagal`.
 
 | Alamat | Keterangan |
 |---|---|
@@ -430,9 +441,10 @@ Endpoint setelah deploy:
 | 3 | Minggu ke-3 | CRUD penulis & kategori, peminjaman, pengembalian + denda otomatis, denda | Selesai |
 | 4 | Minggu ke-4 | Antrean, ulasan & rating, manajemen pengguna, validasi input, keamanan | Selesai |
 | 5 | Minggu ke-5 | Swagger, konfigurasi deploy Vercel, ERD & use case, README | Selesai |
+| 6 | Minggu ke-6 | Pengujian otomatis seluruh alur, perbaikan bug, dan pengecekan jalur deploy | Selesai |
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 26 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 30 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -462,6 +474,10 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 26 commit), tidak di-push
 | 24 | `chore: menyiapkan project agar bisa online di Vercel` | Deployment |
 | 25 | `docs: menambahkan ERD dan use case diagram` | Diagram wajib |
 | 26 | `docs: menulis README lengkap dengan progress dan daftar endpoint` | Dokumentasi project |
+| 27 | `chore: memperbarui konfigurasi eslint ke format terbaru` | Pemeriksaan kode |
+| 28 | `test: menambahkan pengujian otomatis untuk semua alur utama` | 67 pengujian otomatis |
+| 29 | `fix: memperbaiki beberapa bug yang ditemukan saat pengujian` | Perbaikan bug |
+| 30 | `fix: memperbaiki jalur deploy dan pengujian setelah pengecekan akhir` | Perbaikan deploy |
 
 ---
 
