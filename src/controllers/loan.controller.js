@@ -188,6 +188,76 @@ async function createLoan(req, res, next) {
   }
 }
 
+/**
+ * PUT /api/loans/:id/return — mengembalikan buku.
+ * Stok dikembalikan, dan kalau terlambat otomatis dibuatkan denda.
+ */
+async function returnLoan(req, res, next) {
+  const transaction = await sequelize.transaction();
+
+  try {
+    const loan = await Loan.findByPk(req.params.id, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!loan) throw new AppError('Data peminjaman tidak ditemukan', 404);
+    if (loan.status === 'returned') {
+      throw new AppError('Buku ini sudah dikembalikan sebelumnya', 409);
+    }
+
+    // Siswa hanya boleh mengembalikan pinjamannya sendiri
+    if (req.user.role === 'siswa' && loan.user_id !== req.user.id) {
+      throw new AppError('Anda tidak berhak mengembalikan peminjaman ini', 403);
+    }
+
+    const returnDate = new Date();
+    const dueDate = new Date(loan.due_date);
+    const diffMs = returnDate - dueDate;
+    const daysLate = diffMs > 0 ? Math.ceil(diffMs / (1000 * 60 * 60 * 24)) : 0;
+
+    await loan.update(
+      {
+        return_date: returnDate.toISOString().slice(0, 10),
+        status: 'returned',
+      },
+      { transaction }
+    );
+
+    // Kembalikan stok
+    await Book.increment('stock_available', { by: 1, where: { id: loan.book_id }, transaction });
+
+    // Buat denda bila terlambat
+    let fine = null;
+    if (daysLate > 0) {
+      const amount = daysLate * Loan.FINE_PER_DAY;
+      fine = await Fine.create(
+        {
+          loan_id: loan.id,
+          user_id: loan.user_id,
+          days_late: daysLate,
+          amount,
+          paid_amount: 0,
+          status: 'unpaid',
+        },
+        { transaction }
+      );
+    }
+
+    await transaction.commit();
+
+    const message =
+      daysLate > 0
+        ? `Buku dikembalikan terlambat ${daysLate} hari. Denda Rp${daysLate * Loan.FINE_PER_DAY} dibuat.`
+        : 'Buku berhasil dikembalikan tepat waktu. Terima kasih!';
+
+    return success(res, { loan, fine }, message);
+  } catch (error) {
+    await transaction.rollback();
+    return next(error);
+  }
+}
+
 /** PUT /api/loans/:id — mengubah catatan / menandai buku hilang (admin & petugas) */
 async function updateLoan(req, res, next) {
   try {
@@ -231,4 +301,4 @@ async function deleteLoan(req, res, next) {
   }
 }
 
-module.exports = { getLoans, getLoanById, createLoan, updateLoan, deleteLoan };
+module.exports = { getLoans, getLoanById, createLoan, returnLoan, updateLoan, deleteLoan };

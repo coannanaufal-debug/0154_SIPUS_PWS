@@ -5,6 +5,7 @@ const {
   getLoans,
   getLoanById,
   createLoan,
+  returnLoan,
   updateLoan,
   deleteLoan,
 } = require('../controllers/loan.controller');
@@ -16,6 +17,9 @@ router.post('/', verifyToken, createLoan);
 
 router.get('/', verifyToken, getLoans);
 router.get('/:id', verifyToken, getLoanById);
+
+// Pengembalian boleh dilakukan siswa (miliknya) atau petugas
+router.put('/:id/return', verifyToken, returnLoan);
 
 // Perubahan administratif hanya admin & petugas
 router.put('/:id', verifyToken, authorizeRole('admin', 'petugas'), updateLoan);
