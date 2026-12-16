@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Rangkuman Alur Backend SIPUS API</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #0f172a;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+  h1 { font-size: 24pt; margin: 0 0 6pt; color: #0f766e; }
+  h2 { font-size: 15pt; margin: 18pt 0 6pt; color: #0f766e; border-bottom: 2px solid #ccfbf1; padding-bottom: 3pt; }
+  h3 { font-size: 12pt; margin: 12pt 0 4pt; color: #134e4a; }
+  p { margin: 4pt 0 8pt; }
+  ul, ol { margin: 4pt 0 8pt; padding-left: 18pt; }
+  li { margin: 3pt 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt; font-size: 9.5pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 5pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #f0fdfa; color: #134e4a; }
+  code { background: #f1f5f9; padding: 1pt 3pt; border-radius: 3pt; font-family: Consolas, monospace; font-size: 9pt; }
+  .cover { page-break-after: always; text-align: center; padding-top: 55mm; }
+  .cover h1 { font-size: 30pt; }
+  .cover .sub { font-size: 14pt; color: #475569; margin-top: 8pt; }
+  .cover .meta { margin-top: 45mm; font-size: 10pt; color: #64748b; line-height: 1.9; }
+  .badge { display: inline-block; background: #ccfbf1; color: #115e59; padding: 3pt 8pt; border-radius: 20pt; font-size: 9pt; font-weight: 700; }
+  .note { background: #f8fafc; border-left: 4px solid #0f766e; padding: 7pt 10pt; margin: 8pt 0; }
+  .page-break { page-break-before: always; }
+  img.diagram { width: 100%; max-width: 100%; border: 1px solid #e2e8f0; border-radius: 6pt; margin: 8pt 0; }
+  .caption { font-size: 9pt; color: #64748b; margin-top: -4pt; }
+  .flow { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6pt; padding: 8pt 10pt; margin: 8pt 0; }
+  .flow b { color: #0f766e; }
+  footer { margin-top: 20pt; font-size: 8.5pt; color: #94a3b8; text-align: center; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <span class="badge">FINAL PROJECT — PENGEMBANGAN WEB SERVICE</span>
+  <h1>SIPUS API</h1>
+  <p class="sub">Rangkuman Alur Backend, ERD, dan Use Case</p>
+  <p class="sub">Sistem Informasi Perpustakaan Sekolah</p>
+  <div class="meta">
+    Repository: github.com/coannanaufal-debug/0154_SIPUS_PWS<br>
+    API: https://sipus-api.vercel.app<br>
+    Swagger: https://sipus-api.vercel.app/api-docs<br>
+    Tampilan web: https://sipus-api.vercel.app/web
+  </div>
+</section>
+
+<h2>1. Gambaran Sistem</h2>
+<p>SIPUS API adalah REST API untuk perpustakaan sekolah. Backend mengelola katalog buku, peminjaman, pengembalian, denda keterlambatan, antrean buku habis, dan ulasan. Semua data disimpan di PostgreSQL (Supabase) melalui Sequelize ORM.</p>
+<table>
+  <tr><th>Komponen</th><th>Teknologi</th><th>Peran</th></tr>
+  <tr><td>Runtime</td><td>Node.js + Express.js</td><td>Menangani HTTP request dan response JSON</td></tr>
+  <tr><td>Database</td><td>PostgreSQL (Supabase)</td><td>Data persisten di cloud</td></tr>
+  <tr><td>ORM</td><td>Sequelize</td><td>Model, relasi, migrasi sederhana, dan transaksi</td></tr>
+  <tr><td>Keamanan</td><td>bcryptjs, JWT, Helmet, CORS, Rate Limiter</td><td>Enkripsi password, autentikasi, dan proteksi request</td></tr>
+  <tr><td>Dokumentasi</td><td>Swagger / OpenAPI</td><td>27 endpoint yang bisa dicoba langsung</td></tr>
+  <tr><td>Deploy</td><td>Vercel + Supabase</td><td>API serverless dan database online</td></tr>
+</table>
+
+<h2>2. Arsitektur dan Alur Request</h2>
+<div class="flow">
+  <b>Client</b> (Swagger / tampilan web / Postman)
+  &rarr; <b>Helmet + CORS + Body Parser + Rate Limiter</b>
+  &rarr; <b>Routes</b>
+  &rarr; <b>verifyToken + authorizeRole + Validator</b>
+  &rarr; <b>Controller</b>
+  &rarr; <b>Model Sequelize</b>
+  &rarr; <b>Supabase PostgreSQL</b>
+  &rarr; response JSON.
+</div>
+<ol>
+  <li><code>src/app.js</code> merakit middleware global dan memasang router di <code>/api</code>.</li>
+  <li><code>src/routes/</code> menentukan endpoint sekaligus middleware yang dipakai.</li>
+  <li><code>src/controllers/</code> berisi logika bisnis dan pemanggilan model.</li>
+  <li><code>src/models/</code> mendefinisikan tabel, relasi, dan aturan data.</li>
+  <li><code>src/middlewares/errorHandler.js</code> menangani semua error secara terpusat.</li>
+</ol>
+
+<h2>3. Autentikasi dan Hak Akses</h2>
+<h3>JWT Access + Refresh</h3>
+<ul>
+  <li>Saat login, server membuat <b>access token</b> (15 menit) dan <b>refresh token</b> (7 hari).</li>
+  <li>Refresh token disimpan di tabel <code>users.refresh_token</code>.</li>
+  <li>Endpoint <code>POST /api/auth/refresh-token</code> memakai <b>rotation</b>: refresh token lama langsung tidak berlaku setelah dipakai.</li>
+  <li>Frontend menyimpan token di <code>localStorage</code> dan mencoba refresh sekali saat menerima 401.</li>
+</ul>
+<h3>RBAC</h3>
+<table>
+  <tr><th>Role</th><th>Hak utama</th></tr>
+  <tr><td>siswa</td><td>Lihat katalog, pinjam, kembalikan pinjaman sendiri, masuk antrean, bayar denda, menulis ulasan</td></tr>
+  <tr><td>petugas</td><td>Kelola buku/penulis/kategori, proses pinjam untuk siswa, kelola denda dan antrean</td></tr>
+  <tr><td>admin</td><td>Semua hak petugas + kelola akun pengguna dan menghapus data</td></tr>
+</table>
+
+<h2>4. Validasi, Error, dan Middleware</h2>
+<ul>
+  <li><b>Validator</b> memeriksa format email, panjang password, tipe data, dan batas nilai.</li>
+  <li><b>AppError</b> membawa status code dan pesan yang ramah pengguna.</li>
+  <li><b>errorHandler</b> merapikan error Sequelize, error multer, dan error umum menjadi satu format JSON.</li>
+  <li><b>Format error:</b> <code>{ success: false, message, details? }</code>.</li>
+  <li><b>Status code:</b> 200 sukses, 201 dibuat, 400/422 validasi, 401 belum login, 403 tidak diizinkan, 404 tidak ditemukan, 409 konflik, 429 terlalu banyak request.</li>
+</ul>
+
+<h2 class="page-break">5. ERD — Struktur Data</h2>
+<p>ERD memakai notasi crow's foot. Kolom <b>PK</b>, <b>FK</b>, dan <b>UK</b> ditampilkan langsung di dalam entitas.</p>
+<img class="diagram" src="diagrams/erd.png" alt="ERD SIPUS">
+<p class="caption">Gambar: docs/diagrams/erd.png — sumber editable: erd.drawio.</p>
+<table>
+  <tr><th>Relasi</th><th>Kardinalitas</th><th>Foreign key</th></tr>
+  <tr><td>AUTHORS → BOOKS</td><td>1 : N</td><td>books.author_id</td></tr>
+  <tr><td>CATEGORIES → BOOKS</td><td>1 : N</td><td>books.category_id</td></tr>
+  <tr><td>USERS → LOANS (peminjam)</td><td>1 : N</td><td>loans.user_id</td></tr>
+  <tr><td>USERS → LOANS (petugas)</td><td>1 : N</td><td>loans.officer_id</td></tr>
+  <tr><td>BOOKS → LOANS</td><td>1 : N</td><td>loans.book_id</td></tr>
+  <tr><td>LOANS → FINES</td><td>1 : 1</td><td>fines.loan_id</td></tr>
+  <tr><td>USERS / BOOKS → RESERVATIONS</td><td>1 : N</td><td>reservations.user_id, reservations.book_id</td></tr>
+  <tr><td>USERS / BOOKS → REVIEWS</td><td>1 : N</td><td>reviews.user_id, reviews.book_id</td></tr>
+</table>
+
+<h2 class="page-break">6. Use Case — Include dan Extend</h2>
+<p>Panah solid menghubungkan aktor ke use case. Panah putus-putus menunjukkan <code>&lt;&lt;include&gt;&gt;</code> untuk bagian wajib dan <code>&lt;&lt;extend&gt;&gt;</code> untuk bagian bersyarat.</p>
+<img class="diagram" src="diagrams/use-case.png" alt="Use Case SIPUS">
+<p class="caption">Gambar: docs/diagrams/use-case.png — sumber editable: use-case.drawio.</p>
+<table>
+  <tr><th>Jenis</th><th>Use case</th><th>Kondisi / alasan</th></tr>
+  <tr><td>include</td><td>Pinjam Buku → Cek Stok &amp; Aturan</td><td>Wajib cek stok, maksimal 3 pinjaman, dan denda lunas</td></tr>
+  <tr><td>include</td><td>Tulis Ulasan → Cek Riwayat</td><td>Hanya untuk buku yang pernah dipinjam</td></tr>
+  <tr><td>include</td><td>Kelola Katalog → Login</td><td>Perubahan hanya untuk petugas/admin</td></tr>
+  <tr><td>extend</td><td>Masuk Antrean → Pinjam Buku</td><td>Stok habis</td></tr>
+  <tr><td>extend</td><td>Buat Denda Otomatis → Kembalikan Buku</td><td>Terlewat jatuh tempo</td></tr>
+  <tr><td>extend</td><td>Cari &amp; Filter → Lihat Katalog</td><td>Pengguna ingin mencari atau menyaring</td></tr>
+</table>
+
+<h2>7. Alur Bisnis Utama</h2>
+<h3>Peminjaman</h3>
+<ol>
+  <li>Siswa mengirim <code>POST /api/loans</code> dengan <code>book_id</code>.</li>
+  <li>Sistem mengecek stok, jumlah pinjaman aktif (maksimal 3), dan denda belum lunas.</li>
+  <li>Transaksi database dibuat: data <code>loans</code> masuk dan <code>books.stock_available</code> berkurang.</li>
+  <li><code>due_date</code> = tanggal pinjam + 7 hari.</li>
+</ol>
+<h3>Pengembalian dan Denda</h3>
+<ol>
+  <li><code>PUT /api/loans/:id/return</code> mencatat tanggal kembali dan menambah stok.</li>
+  <li>Jika terlambat, sistem membuat <code>fines</code> sebesar Rp1.000 × hari keterlambatan.</li>
+  <li><code>PUT /api/fines/:id/pay</code> membayar sebagian atau seluruhnya; status berubah menjadi <code>partial</code> atau <code>paid</code>.</li>
+</ol>
+<h3>Antrean dan Ulasan</h3>
+<ul>
+  <li>Saat stok habis, siswa masuk antrean melalui <code>POST /api/reservations</code>.</li>
+  <li>Petugas mengubah status antrean menjadi <code>ready</code> saat buku tersedia.</li>
+  <li>Ulasan hanya bisa dibuat setelah siswa memiliki riwayat peminjaman buku tersebut; satu siswa hanya satu ulasan per buku.</li>
+</ul>
+
+<h2>8. Fitur CRUDS dan Endpoint</h2>
+<table>
+  <tr><th>Fitur</th><th>Endpoint utama</th><th>C</th><th>R</th><th>U</th><th>D</th><th>S</th></tr>
+  <tr><td>Buku</td><td>/api/books</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Penulis</td><td>/api/authors</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Kategori</td><td>/api/categories</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Peminjaman</td><td>/api/loans</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Denda</td><td>/api/fines</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Antrean</td><td>/api/reservations</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Ulasan</td><td>/api/reviews</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+  <tr><td>Pengguna</td><td>/api/users</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+</table>
+<p>CRUDS = Create, Read, Update, Delete, Search. Seluruh endpoint dan skemanya ada di <code>/api-docs.json</code>.</p>
+
+<h2>9. Deploy dan Cara Demo</h2>
+<ul>
+  <li>Backend di-deploy ke Vercel sebagai serverless function <code>api/index.js</code>.</li>
+  <li>Database Supabase memakai host pooler port <code>6543</code> dan SSL aktif.</li>
+  <li>Environment variable disimpan di Vercel: kredensial DB, JWT secret, CORS, dan pengaturan file.</li>
+  <li>File upload di Vercel disimpan di folder sementara <code>/tmp</code> karena filesystem project bersifat read-only.</li>
+</ul>
+<p><b>Cara demo cepat:</b> buka <code>/web</code>, login dengan akun demo, lalu coba katalog dan peminjaman. Untuk penjelasan teknis, buka <code>/api-docs</code>, klik <b>Authorize</b>, masukkan access token dari login, lalu coba endpoint.</p>
+
+<footer>SIPUS API — rangkuman backend | Dokumen pendukung: ERD, Use Case, README, dan Swagger OpenAPI.</footer>
+
+</body>
+</html>
