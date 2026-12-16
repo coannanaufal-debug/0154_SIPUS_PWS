@@ -401,12 +401,15 @@ Aturan tambahan:
 |---|---|---|
 | Swagger UI | `/api-docs` | Buka di browser setelah server jalan |
 | OpenAPI JSON | `docs/openapi.json` | Impor ke Postman/Insomnia |
-| ERD | `docs/erd.md` | Salin blok Mermaid ke mermaid.live |
-| Use Case | `docs/use-case.md` | Salin blok Mermaid ke mermaid.live |
+| ERD | `docs/erd.md` | Penjelasan entitas, PK/FK/UK, dan relasi |
 | ERD (gambar) | `docs/diagrams/erd.png` | Langsung tempel ke Google Docs |
+| ERD (sumber) | `docs/diagrams/erd.drawio` | Dibuka di draw.io / diagrams.net |
+| Use Case | `docs/use-case.md` | Penjelasan aktor serta relasi `include`/`extend` |
 | Use Case (gambar) | `docs/diagrams/use-case.png` | Langsung tempel ke Google Docs |
+| Use Case (sumber) | `docs/diagrams/use-case.drawio` | Dibuka di draw.io / diagrams.net |
+| Rangkuman alur backend | `docs/rangkuman-alur-backend.pdf` | PDF untuk bahan belajar/presentasi |
 
-> Gambar ERD dan Use Case yang sudah diekspor diunggah ke Google Docs dan link-nya dilampirkan pada saat pengumpulan.
+> ERD menampilkan entitas, atribut, kardinalitas crow's foot, serta penanda PK/FK/UK. Use case sudah direvisi dengan panah `<<include>>` untuk bagian wajib dan `<<extend>>` untuk bagian bersyarat. Gambar PNG siap ditempel ke Google Docs; link Google Docs diisi setelah diunggah.
 
 ---
 
@@ -489,7 +492,7 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 | 6 | Minggu ke-6 | Pengujian otomatis seluruh alur, perbaikan bug, dan pengecekan jalur deploy | Selesai |
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 49 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 52 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -542,6 +545,9 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 49 commit), tidak di-push
 | 47 | `docs: menyinkronkan jumlah commit setelah perbaikan frontend` | Sinkronisasi dokumentasi |
 | 48 | `fix: memperbaiki tampilan swagger yang kosong di Vercel` | Perbaikan dokumentasi |
 | 49 | `docs: menyinkronkan jumlah commit setelah perbaikan swagger` | Sinkronisasi dokumentasi |
+| 50 | `docs: menggambar ulang ERD dan use case` | Revisi diagram |
+| 51 | `docs: menambahkan PDF rangkuman alur backend` | Rangkuman PDF |
+| 52 | `docs: memperbarui README dan jumlah commit` | Sinkronisasi dokumentasi |
 
 ---
 
