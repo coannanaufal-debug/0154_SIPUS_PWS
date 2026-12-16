@@ -108,20 +108,22 @@
   <li><b>Status code:</b> 200 sukses, 201 dibuat, 400/422 validasi, 401 belum login, 403 tidak diizinkan, 404 tidak ditemukan, 409 konflik, 429 terlalu banyak request.</li>
 </ul>
 
-<h2 class="page-break">5. ERD — Struktur Data</h2>
-<p>ERD memakai notasi crow's foot. Kolom <b>PK</b>, <b>FK</b>, dan <b>UK</b> ditampilkan langsung di dalam entitas.</p>
+<h2 class="page-break">5. ERD — Konsep Data</h2>
+<p>ERD memodelkan konsep data dan hubungan antar entitas. Mengikuti panduan Gliffy: kotak adalah entitas, oval adalah atribut, belah ketupat adalah relasi, dan crow's foot menunjukkan kardinalitas. ERD tidak memuat PK/FK/UK karena penanda tersebut merupakan hasil pemetaan ke struktur tabel.</p>
 <img class="diagram" src="diagrams/erd.png" alt="ERD SIPUS">
 <p class="caption">Gambar: docs/diagrams/erd.png — sumber editable: erd.drawio.</p>
 <table>
-  <tr><th>Relasi</th><th>Kardinalitas</th><th>Foreign key</th></tr>
-  <tr><td>AUTHORS → BOOKS</td><td>1 : N</td><td>books.author_id</td></tr>
-  <tr><td>CATEGORIES → BOOKS</td><td>1 : N</td><td>books.category_id</td></tr>
-  <tr><td>USERS → LOANS (peminjam)</td><td>1 : N</td><td>loans.user_id</td></tr>
-  <tr><td>USERS → LOANS (petugas)</td><td>1 : N</td><td>loans.officer_id</td></tr>
-  <tr><td>BOOKS → LOANS</td><td>1 : N</td><td>loans.book_id</td></tr>
-  <tr><td>LOANS → FINES</td><td>1 : 1</td><td>fines.loan_id</td></tr>
-  <tr><td>USERS / BOOKS → RESERVATIONS</td><td>1 : N</td><td>reservations.user_id, reservations.book_id</td></tr>
-  <tr><td>USERS / BOOKS → REVIEWS</td><td>1 : N</td><td>reviews.user_id, reviews.book_id</td></tr>
+  <tr><th>Entitas 1</th><th>Relasi</th><th>Entitas 2</th><th>Kardinalitas</th></tr>
+  <tr><td>PENULIS</td><td>menulis</td><td>BUKU</td><td>1 : N</td></tr>
+  <tr><td>KATEGORI</td><td>mengelompokkan</td><td>BUKU</td><td>1 : N</td></tr>
+  <tr><td>SISWA</td><td>meminjam</td><td>PEMINJAMAN</td><td>1 : N</td></tr>
+  <tr><td>PETUGAS</td><td>memproses</td><td>PEMINJAMAN</td><td>1 : N</td></tr>
+  <tr><td>BUKU</td><td>dipinjam pada</td><td>PEMINJAMAN</td><td>1 : N</td></tr>
+  <tr><td>PEMINJAMAN</td><td>menghasilkan</td><td>DENDA</td><td>1 : 1</td></tr>
+  <tr><td>SISWA</td><td>mengantre</td><td>ANTREAN</td><td>1 : N</td></tr>
+  <tr><td>BUKU</td><td>diantre pada</td><td>ANTREAN</td><td>1 : N</td></tr>
+  <tr><td>SISWA</td><td>menulis</td><td>ULASAN</td><td>1 : N</td></tr>
+  <tr><td>BUKU</td><td>diulas pada</td><td>ULASAN</td><td>1 : N</td></tr>
 </table>
 
 <h2 class="page-break">6. Use Case — Include dan Extend</h2>
