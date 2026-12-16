@@ -1,116 +1,52 @@
 erDiagram
-    USERS ||--o{ LOANS : "meminjam (user_id)"
-    USERS ||--o{ LOANS : "memproses (officer_id)"
-    USERS ||--o{ FINES : "menanggung"
-    USERS ||--o{ REVIEWS : "menulis"
-    USERS ||--o{ RESERVATIONS : "mengantre"
+    PENULIS ||--o{ BUKU : "menulis"
+    KATEGORI ||--o{ BUKU : "mengelompokkan"
+    SISWA ||--o{ PEMINJAMAN : "meminjam"
+    PETUGAS ||--o{ PEMINJAMAN : "memproses"
+    BUKU ||--o{ PEMINJAMAN : "dipinjam pada"
+    PEMINJAMAN ||--o| DENDA : "menghasilkan"
+    SISWA ||--o{ ANTREAN : "mengantre"
+    BUKU ||--o{ ANTREAN : "diantre pada"
+    SISWA ||--o{ ULASAN : "menulis"
+    BUKU ||--o{ ULASAN : "diulas pada"
 
-    AUTHORS ||--o{ BOOKS : "menulis"
-    CATEGORIES ||--o{ BOOKS : "mengelompokkan"
-
-    BOOKS ||--o{ LOANS : "dipinjam"
-    BOOKS ||--o{ REVIEWS : "diulas"
-    BOOKS ||--o{ RESERVATIONS : "diantre"
-
-    LOANS ||--o| FINES : "menghasilkan"
-
-    USERS {
-        int id PK
-        varchar name
-        varchar email UK
-        varchar password
-        enum role "admin | petugas | siswa"
-        varchar nisn UK
-        varchar phone
-        boolean is_active
-        text refresh_token
-        timestamp last_login_at
-        timestamp created_at
-        timestamp updated_at
+    PENULIS {
+        string Nama
+        string Kewarganegaraan
     }
-
-    AUTHORS {
-        int id PK
-        varchar name
-        varchar nationality
-        int birth_year
-        text bio
-        timestamp created_at
-        timestamp updated_at
+    KATEGORI {
+        string Nama
+        string Slug
     }
-
-    CATEGORIES {
-        int id PK
-        varchar name UK
-        varchar slug UK
-        text description
-        timestamp created_at
-        timestamp updated_at
+    BUKU {
+        string Judul
+        string ISBN
+        int Stok
+        string Rak
     }
-
-    BOOKS {
-        int id PK
-        varchar title
-        varchar isbn UK
-        int author_id FK
-        int category_id FK
-        varchar publisher
-        int publish_year
-        varchar shelf_code
-        text synopsis
-        int stock_total
-        int stock_available
-        varchar cover_path
-        boolean is_active
-        timestamp created_at
-        timestamp updated_at
+    PETUGAS {
+        string Nama
+        string Email
     }
-
-    LOANS {
-        int id PK
-        int user_id FK "peminjam"
-        int book_id FK
-        int officer_id FK "petugas"
-        date loan_date
-        date due_date
-        date return_date
-        enum status "borrowed | returned | overdue | lost"
-        text notes
-        timestamp created_at
-        timestamp updated_at
+    SISWA {
+        string NISN
+        string Nama
+        string Email
     }
-
-    FINES {
-        int id PK
-        int loan_id FK,UK
-        int user_id FK
-        int days_late
-        int amount
-        int paid_amount
-        enum status "unpaid | partial | paid"
-        timestamp paid_at
-        timestamp created_at
-        timestamp updated_at
+    PEMINJAMAN {
+        date Tanggal_Pinjam
+        date Jatuh_Tempo
+        string Status
     }
-
-    REVIEWS {
-        int id PK
-        int user_id FK
-        int book_id FK
-        int rating "1-5"
-        text comment
-        timestamp created_at
-        timestamp updated_at
+    DENDA {
+        int Nominal
+        string Status
     }
-
-    RESERVATIONS {
-        int id PK
-        int user_id FK
-        int book_id FK
-        int queue_number
-        enum status "waiting | ready | fulfilled | cancelled"
-        timestamp reserved_at
-        timestamp expires_at
-        timestamp created_at
-        timestamp updated_at
+    ANTREAN {
+        int Nomor_Antrean
+        string Status
+    }
+    ULASAN {
+        int Rating
+        string Komentar
     }

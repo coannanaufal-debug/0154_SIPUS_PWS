@@ -1,6 +1,15 @@
 # ERD — SIPUS API (Perpustakaan Sekolah)
 
-Entity Relationship Diagram (ERD) memodelkan entitas, atribut, dan hubungan antar data secara visual. Diagram ini memakai notasi **crow’s foot**: `1` berarti tepat satu, `N` berarti nol atau banyak.
+ERD (Entity Relationship Diagram) memodelkan **konsep data** dan hubungan antar entitas secara visual. Diagram ini mengikuti notasi panduan Gliffy:
+
+| Komponen | Bentuk | Arti |
+|---|---|---|
+| Entitas | Kotak | Kata benda/fokus data, misalnya `BUKU`, `SISWA` |
+| Atribut | Oval | Sifat atau data yang dimiliki entitas |
+| Relasi | Belah ketupat | Kata kerja yang menghubungkan dua entitas |
+| Kardinalitas | Garis crow’s foot | Jumlah hubungan: `1`, `N`, atau `M` |
+
+> **Catatan penting:** ERD tidak memuat `PK`, `FK`, atau `UK`. Penanda kunci dan foreign key adalah hasil pemetaan ke struktur tabel (RAT), bukan bagian dari ERD konseptual.
 
 ## File diagram
 
@@ -8,61 +17,50 @@ Entity Relationship Diagram (ERD) memodelkan entitas, atribut, dan hubungan anta
 |---|---|
 | [`docs/diagrams/erd.png`](diagrams/erd.png) | Gambar siap ditempel ke Google Docs |
 | [`docs/diagrams/erd.svg`](diagrams/erd.svg) | Versi vektor |
-| [`docs/diagrams/erd.drawio`](diagrams/erd.drawio) | File sumber yang bisa diedit di draw.io / diagrams.net |
-| [`docs/diagrams/erd.mmd`](diagrams/erd.mmd) | Sumber Mermaid |
+| [`docs/diagrams/erd.drawio`](diagrams/erd.drawio) | Sumber yang bisa diedit di draw.io / diagrams.net |
+| [`docs/diagrams/erd.mmd`](diagrams/erd.mmd) | Sumber teks Mermaid |
 
-## Entitas
+## Entitas dan atribut
 
-| Entitas | Peran |
+| Entitas | Atribut |
 |---|---|
-| `USERS` | Akun sistem: admin, petugas, dan siswa |
-| `AUTHORS` | Penulis buku |
-| `CATEGORIES` | Kategori atau rak buku |
-| `BOOKS` | Katalog buku dan stok |
-| `LOANS` | Transaksi peminjaman dan pengembalian |
-| `FINES` | Denda keterlambatan |
-| `RESERVATIONS` | Antrean saat buku habis |
-| `REVIEWS` | Ulasan dan rating buku |
+| `SISWA` | NISN, Nama, Email |
+| `PETUGAS` | Nama, Email |
+| `BUKU` | Judul, ISBN, Stok, Rak |
+| `PENULIS` | Nama, Kewarganegaraan |
+| `KATEGORI` | Nama, Slug |
+| `PEMINJAMAN` | Tanggal Pinjam, Jatuh Tempo, Status |
+| `DENDA` | Nominal, Status |
+| `ANTREAN` | Nomor Antrean, Status |
+| `ULASAN` | Rating, Komentar |
 
-Penanda pada tabel:
+## Relasi dan kardinalitas
 
-- **PK** = *Primary Key*, kunci utama tabel.
-- **FK** = *Foreign Key*, kunci asing yang menghubungkan ke tabel lain.
-- **UK** = *Unique Key*, nilai harus unik.
-
-## Relasi dan foreign key
-
-| Relasi | Kardinalitas | Foreign key | Penjelasan |
+| Entitas 1 | Relasi | Entitas 2 | Kardinalitas |
 |---|---|---|---|
-| `AUTHORS` → `BOOKS` | 1 : N | `books.author_id` | Satu penulis memiliki banyak buku |
-| `CATEGORIES` → `BOOKS` | 1 : N | `books.category_id` | Satu kategori berisi banyak buku |
-| `USERS` → `LOANS` | 1 : N | `loans.user_id` | Satu siswa bisa banyak meminjam |
-| `USERS` → `LOANS` | 1 : N | `loans.officer_id` | Satu petugas bisa memproses banyak peminjaman |
-| `BOOKS` → `LOANS` | 1 : N | `loans.book_id` | Satu buku bisa dipinjam berkali-kali |
-| `USERS` → `FINES` | 1 : N | `fines.user_id` | Satu siswa bisa memiliki banyak denda |
-| `LOANS` → `FINES` | 1 : 1 | `fines.loan_id` | Satu peminjaman maksimal satu denda |
-| `USERS` → `RESERVATIONS` | 1 : N | `reservations.user_id` | Satu siswa bisa mengantre banyak buku |
-| `BOOKS` → `RESERVATIONS` | 1 : N | `reservations.book_id` | Satu buku bisa memiliki banyak antrean |
-| `USERS` → `REVIEWS` | 1 : N | `reviews.user_id` | Satu siswa bisa menulis banyak ulasan |
-| `BOOKS` → `REVIEWS` | 1 : N | `reviews.book_id` | Satu buku bisa memiliki banyak ulasan |
+| `PENULIS` | menulis | `BUKU` | 1 : N |
+| `KATEGORI` | mengelompokkan | `BUKU` | 1 : N |
+| `SISWA` | meminjam | `PEMINJAMAN` | 1 : N |
+| `PETUGAS` | memproses | `PEMINJAMAN` | 1 : N |
+| `BUKU` | dipinjam pada | `PEMINJAMAN` | 1 : N |
+| `PEMINJAMAN` | menghasilkan | `DENDA` | 1 : 1 |
+| `SISWA` | mengantre | `ANTREAN` | 1 : N |
+| `BUKU` | diantre pada | `ANTREAN` | 1 : N |
+| `SISWA` | menulis | `ULASAN` | 1 : N |
+| `BUKU` | diulas pada | `ULASAN` | 1 : N |
 
-Relasi banyak-ke-banyak antara siswa dan buku tidak digambar sebagai hubungan langsung. Relasi tersebut terselesaikan melalui tabel `LOANS`, `RESERVATIONS`, dan `REVIEWS` yang memegang foreign key ke kedua entitas.
+Arti kardinalitas:
 
-## Aturan unik
+- **1 : N** — satu entitas pertama berhubungan dengan banyak entitas kedua.
+- **1 : 1** — satu entitas pertama hanya berhubungan dengan satu entitas kedua.
+- Hubungan banyak-ke-banyak antara siswa dan buku terselesaikan lewat entitas `PEMINJAMAN`, `ANTREAN`, dan `ULASAN`.
 
-- `users.email` — satu email hanya untuk satu akun.
-- `users.nisn` — satu NISN hanya untuk satu siswa.
-- `books.isbn` — satu ISBN hanya untuk satu buku.
-- `categories.name` dan `categories.slug` — nama dan slug kategori tidak boleh sama.
-- `fines.loan_id` — satu peminjaman hanya memiliki satu denda.
-- `reviews (user_id, book_id)` — satu siswa hanya satu ulasan per buku.
+## Alur konseptual utama
 
-## Alur data utama
+1. **Penulis** menulis banyak **Buku**; setiap **Buku** masuk satu **Kategori**.
+2. **Siswa** meminjam **Buku** melalui **Peminjaman** yang diproses oleh **Petugas**.
+3. **Peminjaman** yang terlambat menghasilkan satu **Denda**.
+4. Saat stok habis, **Siswa** masuk **Antrean** untuk buku tersebut.
+5. **Siswa** menulis **Ulasan** pada buku yang pernah dipinjamnya.
 
-1. **Peminjaman**: siswa memilih buku → sistem mengecek stok, batas 3 pinjaman aktif, dan denda belum lunas → data `LOANS` dibuat → `books.stock_available` berkurang.
-2. **Pengembalian**: `loans.status` menjadi `returned` → stok bertambah → bila terlambat, `FINES` dibuat otomatis sebesar Rp1.000 per hari.
-3. **Denda**: status berubah `unpaid` → `partial` → `paid` mengikuti pembayaran.
-4. **Antrean**: saat stok habis, siswa masuk `RESERVATIONS`; petugas menandai `ready` saat buku kembali.
-5. **Ulasan**: hanya siswa yang pernah meminjam buku tersebut yang boleh memberi rating 1–5.
-
-> Gambar ERD di atas adalah versi revisi yang menampilkan PK/FK/UK dan hubungan antar tabel secara eksplisit. Silakan tempel `erd.png` ke Google Docs dan lampirkan link-nya saat pengumpulan.
+> Gambar ERD di atas adalah versi revisi yang sudah mengikuti panduan Gliffy. Silakan tempel `erd.png` ke Google Docs dan lampirkan link-nya saat pengumpulan.
