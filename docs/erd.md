@@ -1,159 +1,68 @@
-# ERD - SIPUS API (Perpustakaan Sekolah)
+# ERD — SIPUS API (Perpustakaan Sekolah)
 
-Diagram Entity Relationship untuk sistem perpustakaan sekolah.
-Salin blok Mermaid di bawah ke <https://mermaid.live> lalu ekspor PNG/SVG
-untuk ditempel ke Google Docs.
+Entity Relationship Diagram (ERD) memodelkan entitas, atribut, dan hubungan antar data secara visual. Diagram ini memakai notasi **crow’s foot**: `1` berarti tepat satu, `N` berarti nol atau banyak.
 
-## Diagram
+## File diagram
 
-```mermaid
-erDiagram
-    USERS ||--o{ LOANS : "meminjam (user_id)"
-    USERS ||--o{ LOANS : "memproses (officer_id)"
-    USERS ||--o{ FINES : "menanggung"
-    USERS ||--o{ REVIEWS : "menulis"
-    USERS ||--o{ RESERVATIONS : "mengantre"
+| File | Kegunaan |
+|---|---|
+| [`docs/diagrams/erd.png`](diagrams/erd.png) | Gambar siap ditempel ke Google Docs |
+| [`docs/diagrams/erd.svg`](diagrams/erd.svg) | Versi vektor |
+| [`docs/diagrams/erd.drawio`](diagrams/erd.drawio) | File sumber yang bisa diedit di draw.io / diagrams.net |
+| [`docs/diagrams/erd.mmd`](diagrams/erd.mmd) | Sumber Mermaid |
 
-    AUTHORS ||--o{ BOOKS : "menulis"
-    CATEGORIES ||--o{ BOOKS : "mengelompokkan"
+## Entitas
 
-    BOOKS ||--o{ LOANS : "dipinjam"
-    BOOKS ||--o{ REVIEWS : "diulas"
-    BOOKS ||--o{ RESERVATIONS : "diantre"
+| Entitas | Peran |
+|---|---|
+| `USERS` | Akun sistem: admin, petugas, dan siswa |
+| `AUTHORS` | Penulis buku |
+| `CATEGORIES` | Kategori atau rak buku |
+| `BOOKS` | Katalog buku dan stok |
+| `LOANS` | Transaksi peminjaman dan pengembalian |
+| `FINES` | Denda keterlambatan |
+| `RESERVATIONS` | Antrean saat buku habis |
+| `REVIEWS` | Ulasan dan rating buku |
 
-    LOANS ||--o| FINES : "menghasilkan"
+Penanda pada tabel:
 
-    USERS {
-        int id PK
-        varchar name
-        varchar email UK
-        varchar password
-        enum role "admin | petugas | siswa"
-        varchar nisn UK
-        varchar phone
-        boolean is_active
-        text refresh_token
-        timestamp last_login_at
-        timestamp created_at
-        timestamp updated_at
-    }
+- **PK** = *Primary Key*, kunci utama tabel.
+- **FK** = *Foreign Key*, kunci asing yang menghubungkan ke tabel lain.
+- **UK** = *Unique Key*, nilai harus unik.
 
-    AUTHORS {
-        int id PK
-        varchar name
-        varchar nationality
-        int birth_year
-        text bio
-        timestamp created_at
-        timestamp updated_at
-    }
+## Relasi dan foreign key
 
-    CATEGORIES {
-        int id PK
-        varchar name UK
-        varchar slug UK
-        text description
-        timestamp created_at
-        timestamp updated_at
-    }
+| Relasi | Kardinalitas | Foreign key | Penjelasan |
+|---|---|---|---|
+| `AUTHORS` → `BOOKS` | 1 : N | `books.author_id` | Satu penulis memiliki banyak buku |
+| `CATEGORIES` → `BOOKS` | 1 : N | `books.category_id` | Satu kategori berisi banyak buku |
+| `USERS` → `LOANS` | 1 : N | `loans.user_id` | Satu siswa bisa banyak meminjam |
+| `USERS` → `LOANS` | 1 : N | `loans.officer_id` | Satu petugas bisa memproses banyak peminjaman |
+| `BOOKS` → `LOANS` | 1 : N | `loans.book_id` | Satu buku bisa dipinjam berkali-kali |
+| `USERS` → `FINES` | 1 : N | `fines.user_id` | Satu siswa bisa memiliki banyak denda |
+| `LOANS` → `FINES` | 1 : 1 | `fines.loan_id` | Satu peminjaman maksimal satu denda |
+| `USERS` → `RESERVATIONS` | 1 : N | `reservations.user_id` | Satu siswa bisa mengantre banyak buku |
+| `BOOKS` → `RESERVATIONS` | 1 : N | `reservations.book_id` | Satu buku bisa memiliki banyak antrean |
+| `USERS` → `REVIEWS` | 1 : N | `reviews.user_id` | Satu siswa bisa menulis banyak ulasan |
+| `BOOKS` → `REVIEWS` | 1 : N | `reviews.book_id` | Satu buku bisa memiliki banyak ulasan |
 
-    BOOKS {
-        int id PK
-        varchar title
-        varchar isbn UK
-        int author_id FK
-        int category_id FK
-        varchar publisher
-        int publish_year
-        varchar shelf_code
-        text synopsis
-        int stock_total
-        int stock_available
-        varchar cover_path
-        boolean is_active
-        timestamp created_at
-        timestamp updated_at
-    }
+Relasi banyak-ke-banyak antara siswa dan buku tidak digambar sebagai hubungan langsung. Relasi tersebut terselesaikan melalui tabel `LOANS`, `RESERVATIONS`, dan `REVIEWS` yang memegang foreign key ke kedua entitas.
 
-    LOANS {
-        int id PK
-        int user_id FK "peminjam"
-        int book_id FK
-        int officer_id FK "petugas"
-        date loan_date
-        date due_date
-        date return_date
-        enum status "borrowed | returned | overdue | lost"
-        text notes
-        timestamp created_at
-        timestamp updated_at
-    }
+## Aturan unik
 
-    FINES {
-        int id PK
-        int loan_id FK,UK
-        int user_id FK
-        int days_late
-        int amount
-        int paid_amount
-        enum status "unpaid | partial | paid"
-        timestamp paid_at
-        timestamp created_at
-        timestamp updated_at
-    }
+- `users.email` — satu email hanya untuk satu akun.
+- `users.nisn` — satu NISN hanya untuk satu siswa.
+- `books.isbn` — satu ISBN hanya untuk satu buku.
+- `categories.name` dan `categories.slug` — nama dan slug kategori tidak boleh sama.
+- `fines.loan_id` — satu peminjaman hanya memiliki satu denda.
+- `reviews (user_id, book_id)` — satu siswa hanya satu ulasan per buku.
 
-    REVIEWS {
-        int id PK
-        int user_id FK
-        int book_id FK
-        int rating "1-5"
-        text comment
-        timestamp created_at
-        timestamp updated_at
-    }
+## Alur data utama
 
-    RESERVATIONS {
-        int id PK
-        int user_id FK
-        int book_id FK
-        int queue_number
-        enum status "waiting | ready | fulfilled | cancelled"
-        timestamp reserved_at
-        timestamp expires_at
-        timestamp created_at
-        timestamp updated_at
-    }
-```
+1. **Peminjaman**: siswa memilih buku → sistem mengecek stok, batas 3 pinjaman aktif, dan denda belum lunas → data `LOANS` dibuat → `books.stock_available` berkurang.
+2. **Pengembalian**: `loans.status` menjadi `returned` → stok bertambah → bila terlambat, `FINES` dibuat otomatis sebesar Rp1.000 per hari.
+3. **Denda**: status berubah `unpaid` → `partial` → `paid` mengikuti pembayaran.
+4. **Antrean**: saat stok habis, siswa masuk `RESERVATIONS`; petugas menandai `ready` saat buku kembali.
+5. **Ulasan**: hanya siswa yang pernah meminjam buku tersebut yang boleh memberi rating 1–5.
 
-## Keterangan Relasi
-
-| Relasi | Kardinalitas | Penjelasan |
-|---|---|---|
-| users -> loans (user_id) | 1 : N | Satu siswa bisa punya banyak peminjaman |
-| users -> loans (officer_id) | 1 : N | Satu petugas bisa memproses banyak peminjaman |
-| authors -> books | 1 : N | Satu penulis bisa menulis banyak buku |
-| categories -> books | 1 : N | Satu kategori berisi banyak buku |
-| books -> loans | 1 : N | Satu buku bisa dipinjam berkali-kali |
-| loans -> fines | 1 : 1 | Satu peminjaman maksimal menghasilkan satu denda |
-| users -> fines | 1 : N | Satu siswa bisa punya banyak denda |
-| users -> reviews | 1 : N | Satu siswa bisa menulis banyak ulasan |
-| books -> reviews | 1 : N | Satu buku bisa punya banyak ulasan |
-| users -> reservations | 1 : N | Satu siswa bisa mengantre banyak buku |
-| books -> reservations | 1 : N | Satu buku bisa punya banyak antrean |
-
-## Aturan Unik (Unique Constraint)
-
-- `users.email` — satu email hanya untuk satu akun
-- `users.nisn` — satu NISN hanya untuk satu siswa
-- `books.isbn` — satu ISBN hanya untuk satu judul buku
-- `categories.name` dan `categories.slug` — nama kategori tidak boleh sama
-- `fines.loan_id` — satu peminjaman hanya punya satu denda
-- `reviews (user_id, book_id)` — satu siswa satu ulasan per buku
-
-## Alur Bisnis Utama
-
-1. **Peminjaman**: siswa memilih buku → cek stok → stok berkurang → `loans` dibuat dengan `due_date` = tanggal pinjam + 7 hari.
-2. **Pengembalian**: `loans.status` menjadi `returned` → stok bertambah → jika melewati `due_date`, `fines` dibuat otomatis (Rp1.000 × jumlah hari terlambat).
-3. **Denda**: `fines.status` berubah `unpaid` → `partial` → `paid` sesuai jumlah pembayaran.
-4. **Antrean**: saat `stock_available` = 0, siswa masuk `reservations` dengan nomor urut; petugas menandai `ready` saat buku kembali.
-5. **Ulasan**: hanya siswa yang pernah meminjam buku tersebut yang boleh memberi rating.
+> Gambar ERD di atas adalah versi revisi yang menampilkan PK/FK/UK dan hubungan antar tabel secara eksplisit. Silakan tempel `erd.png` ke Google Docs dan lampirkan link-nya saat pengumpulan.

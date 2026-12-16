@@ -1,0 +1,78 @@
+<mxfile host="app.diagrams.net" modified="2026-12-16T00:00:00.000Z" agent="SIPUS documentation generator" version="24.0.0"><diagram id="sipus-erd" name="erd"><mxGraphModel dx="1820" dy="1190" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1820" pageHeight="1190" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="authors" value="AUTHORS
+int  id  [PK]
+varchar  name
+varchar  nationality
+int  birth_year
+text  bio
+timestamp  created_at
+timestamp  updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#6d28d9;fontColor=#ffffff;strokeColor=#6d28d9;" vertex="1" parent="1"><mxGeometry x="60" y="60" width="380" height="227" as="geometry"/></mxCell><mxCell id="categories" value="CATEGORIES
+int  id  [PK]
+varchar  name  [UK]
+varchar  slug  [UK]
+text  description
+timestamp  created_at
+timestamp  updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#b45309;fontColor=#ffffff;strokeColor=#b45309;" vertex="1" parent="1"><mxGeometry x="500" y="60" width="380" height="202" as="geometry"/></mxCell><mxCell id="users" value="USERS
+int  id  [PK]
+varchar  name
+varchar  email  [UK]
+varchar  password
+enum  role  [admin|petugas|siswa]
+varchar  nisn  [UK]
+varchar  phone
+boolean  is_active
+text  refresh_token
+timestamp  last_login_at
+timestamp  created_at
+timestamp  updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#be185d;fontColor=#ffffff;strokeColor=#be185d;" vertex="1" parent="1"><mxGeometry x="940" y="60" width="380" height="352" as="geometry"/></mxCell><mxCell id="books" value="BOOKS
+int  id  [PK]
+varchar  title
+varchar  isbn  [UK]
+int  author_id  [FK]
+int  category_id  [FK]
+varchar  publisher
+int  publish_year
+varchar  shelf_code
+text  synopsis
+int  stock_total
+int  stock_available
+varchar  cover_path
+boolean  is_active
+timestamp  created_at
+timestamp  updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#b91c1c;fontColor=#ffffff;strokeColor=#b91c1c;" vertex="1" parent="1"><mxGeometry x="60" y="500" width="380" height="427" as="geometry"/></mxCell><mxCell id="loans" value="LOANS
+int  id  [PK]
+int  user_id  [FK peminjam]
+int  book_id  [FK]
+int  officer_id  [FK petugas]
+date  loan_date
+date  due_date
+date  return_date
+enum  status  [borrowed|returned|overdue|lost]
+text  notes
+timestamp  created_at
+timestamp  updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#0f766e;fontColor=#ffffff;strokeColor=#0f766e;" vertex="1" parent="1"><mxGeometry x="500" y="500" width="380" height="327" as="geometry"/></mxCell><mxCell id="fines" value="FINES
+int  id  [PK]
+int  loan_id  [FK,UK]
+int  user_id  [FK]
+int  days_late
+int  amount
+int  paid_amount
+enum  status  [unpaid|partial|paid]
+timestamp  paid_at
+timestamp  created_at
+timestamp  updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#c2410c;fontColor=#ffffff;strokeColor=#c2410c;" vertex="1" parent="1"><mxGeometry x="940" y="500" width="380" height="302" as="geometry"/></mxCell><mxCell id="reservations" value="RESERVATIONS
+int  id  [PK]
+int  user_id  [FK]
+int  book_id  [FK]
+int  queue_number
+enum  status  [waiting|ready|fulfilled|cancelled]
+timestamp  reserved_at
+timestamp  expires_at
+timestamp  created_at
+timestamp  updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#15803d;fontColor=#ffffff;strokeColor=#15803d;" vertex="1" parent="1"><mxGeometry x="1380" y="500" width="380" height="277" as="geometry"/></mxCell><mxCell id="reviews" value="REVIEWS
+int  id  [PK]
+int  user_id  [FK]
+int  book_id  [FK]
+int  rating  [1-5]
+text  comment
+timestamp  created_at
+timestamp  updated_at" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fillColor=#0369a1;fontColor=#ffffff;strokeColor=#0369a1;" vertex="1" parent="1"><mxGeometry x="500" y="960" width="380" height="227" as="geometry"/></mxCell><mxCell id="er0" value="menulis" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="authors" target="books"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="er1" value="mengelompokkan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="categories" target="books"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="er2" value="meminjam (user_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="users" target="loans"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="er3" value="memproses (officer_id)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="users" target="loans"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="er4" value="menanggung" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="users" target="fines"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="er5" value="mengantre" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="users" target="reservations"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="er6" value="menulis" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="users" target="reviews"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="er7" value="dipinjam" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="books" target="loans"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="er8" value="diantre" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="books" target="reservations"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="er9" value="diulas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="books" target="reviews"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="er10" value="menghasilkan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="loans" target="fines"><mxGeometry relative="1" as="geometry"/></mxCell></root></mxGraphModel></diagram></mxfile>
