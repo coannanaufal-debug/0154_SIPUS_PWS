@@ -13,40 +13,61 @@ erDiagram
     PENULIS {
         string Nama
         string Kewarganegaraan
+        int Tahun_Lahir
+        string Bio
     }
     KATEGORI {
         string Nama
         string Slug
+        string Deskripsi
     }
     BUKU {
         string Judul
         string ISBN
-        int Stok
+        string Penerbit
+        int Tahun_Terbit
+        string Sinopsis
+        int Stok_Total
+        int Stok_Tersedia
         string Rak
+        string Sampul
+        boolean Status_Aktif
     }
     PETUGAS {
         string Nama
         string Email
+        string Telepon
+        boolean Status_Aktif
     }
     SISWA {
         string NISN
         string Nama
         string Email
+        string Telepon
+        boolean Status_Aktif
     }
     PEMINJAMAN {
         date Tanggal_Pinjam
         date Jatuh_Tempo
+        date Tanggal_Kembali
         string Status
+        string Catatan
     }
     DENDA {
+        int Hari_Terlambat
         int Nominal
+        int Nominal_Dibayar
         string Status
+        date Tanggal_Bayar
     }
     ANTREAN {
         int Nomor_Antrean
         string Status
+        datetime Waktu_Antre
+        datetime Kedaluwarsa
     }
     ULASAN {
         int Rating
         string Komentar
+        datetime Waktu_Ulasan
     }

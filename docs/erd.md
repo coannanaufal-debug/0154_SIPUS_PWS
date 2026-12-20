@@ -24,15 +24,17 @@ ERD (Entity Relationship Diagram) memodelkan **konsep data** dan hubungan antar 
 
 | Entitas | Atribut |
 |---|---|
-| `SISWA` | NISN, Nama, Email |
-| `PETUGAS` | Nama, Email |
-| `BUKU` | Judul, ISBN, Stok, Rak |
-| `PENULIS` | Nama, Kewarganegaraan |
-| `KATEGORI` | Nama, Slug |
-| `PEMINJAMAN` | Tanggal Pinjam, Jatuh Tempo, Status |
-| `DENDA` | Nominal, Status |
-| `ANTREAN` | Nomor Antrean, Status |
-| `ULASAN` | Rating, Komentar |
+| `PENULIS` | Nama, Kewarganegaraan, Tahun Lahir, Bio |
+| `KATEGORI` | Nama, Slug, Deskripsi |
+| `BUKU` | Judul, ISBN, Penerbit, Tahun Terbit, Sinopsis, Stok Total, Stok Tersedia, Rak, Sampul, Status Aktif |
+| `SISWA` | NISN, Nama, Email, Telepon, Status Aktif |
+| `PETUGAS` | Nama, Email, Telepon, Status Aktif |
+| `PEMINJAMAN` | Tanggal Pinjam, Jatuh Tempo, Tanggal Kembali, Status, Catatan |
+| `DENDA` | Hari Terlambat, Nominal, Nominal Dibayar, Status, Tanggal Bayar |
+| `ANTREAN` | Nomor Antrean, Status, Waktu Antre, Kedaluwarsa |
+| `ULASAN` | Rating, Komentar, Waktu Ulasan |
+
+`SISWA` dan `PETUGAS` adalah dua peran pada entitas `USERS` di database. Di ERD keduanya tetap digambar terpisah supaya hubungan bisnisnya mudah dibaca, tetapi di tabel database keduanya bersama di `users` dan dibedakan oleh kolom `role`.
 
 ## Relasi dan kardinalitas
 
