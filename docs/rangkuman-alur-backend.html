@@ -2,189 +2,932 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rangkuman Alur Backend SIPUS API</title>
 <style>
-  @page { size: A4; margin: 16mm 14mm; }
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --ink: #1f2d2b;
+    --muted: #5b6b68;
+    --teal: #0f766e;
+    --teal-dark: #115e59;
+    --teal-soft: #ccfbf1;
+    --teal-pale: #f0fdfa;
+    --line: #dfe5e2;
+    --shadow: 0 2px 10px rgba(15, 118, 110, .08);
+    --radius: 12px;
+    --sp: 8px;
+  }
+
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    font-family: "Segoe UI", Arial, sans-serif;
-    color: #0f172a;
-    font-size: 11pt;
-    line-height: 1.5;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
   }
-  h1 { font-size: 24pt; margin: 0 0 6pt; color: #0f766e; }
-  h2 { font-size: 15pt; margin: 18pt 0 6pt; color: #0f766e; border-bottom: 2px solid #ccfbf1; padding-bottom: 3pt; }
-  h3 { font-size: 12pt; margin: 12pt 0 4pt; color: #134e4a; }
-  p { margin: 4pt 0 8pt; }
-  ul, ol { margin: 4pt 0 8pt; padding-left: 18pt; }
-  li { margin: 3pt 0; }
-  table { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt; font-size: 9.5pt; }
-  th, td { border: 1px solid #cbd5e1; padding: 5pt 6pt; text-align: left; vertical-align: top; }
-  th { background: #f0fdfa; color: #134e4a; }
-  code { background: #f1f5f9; padding: 1pt 3pt; border-radius: 3pt; font-family: Consolas, monospace; font-size: 9pt; }
-  .cover { page-break-after: always; text-align: center; padding-top: 55mm; }
-  .cover h1 { font-size: 30pt; }
-  .cover .sub { font-size: 14pt; color: #475569; margin-top: 8pt; }
-  .cover .meta { margin-top: 45mm; font-size: 10pt; color: #64748b; line-height: 1.9; }
-  .badge { display: inline-block; background: #ccfbf1; color: #115e59; padding: 3pt 8pt; border-radius: 20pt; font-size: 9pt; font-weight: 700; }
-  .note { background: #f8fafc; border-left: 4px solid #0f766e; padding: 7pt 10pt; margin: 8pt 0; }
-  .page-break { page-break-before: always; }
-  img.diagram { width: 100%; max-width: 100%; border: 1px solid #e2e8f0; border-radius: 6pt; margin: 8pt 0; }
-  .caption { font-size: 9pt; color: #64748b; margin-top: -4pt; }
-  .flow { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6pt; padding: 8pt 10pt; margin: 8pt 0; }
-  .flow b { color: #0f766e; }
-  footer { margin-top: 20pt; font-size: 8.5pt; color: #94a3b8; text-align: center; }
+  a { color: var(--teal-dark); }
+
+  /* Focus yang terlihat untuk keyboard */
+  :focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Navigasi atas */
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(247, 245, 240, .96);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 12px;
+  }
+  .topnav .brand {
+    font-weight: 800;
+    color: var(--teal-dark);
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+  .navlinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 980px;
+    margin: 0 auto;
+    align-items: center;
+  }
+  .navlinks a {
+    text-decoration: none;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .navlinks a:hover { background: var(--teal-pale); color: var(--teal-dark); }
+  .navlinks a.active {
+    background: var(--teal);
+    color: #fff;
+    border-color: var(--teal);
+  }
+  .navlinks .print-btn {
+    margin-left: auto;
+    cursor: pointer;
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    border: 1px solid var(--teal);
+  }
+  .navlinks .print-btn:hover { background: var(--teal); color: #fff; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 0 16px 48px; }
+
+  /* Sampul */
+  .hero {
+    text-align: center;
+    padding: 40px 16px 28px;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--teal-soft);
+    color: var(--teal-dark);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .04em;
+  }
+  .hero h1 { font-size: clamp(32px, 7vw, 52px); margin: 16px 0 4px; color: var(--teal); }
+  .hero .sub { font-size: 18px; color: var(--muted); margin: 4px 0; }
+  .hero .meta {
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  /* Bagian */
+  section[id] { scroll-margin-top: 68px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 22px;
+    margin: 20px 0;
+  }
+  h2 {
+    font-size: 23px;
+    color: var(--teal-dark);
+    margin: 0 0 4px;
+  }
+  h2 .num {
+    color: var(--teal);
+    font-size: 15px;
+    font-weight: 800;
+    margin-right: 6px;
+  }
+  h3 { font-size: 16px; color: var(--teal-dark); margin: 18px 0 6px; }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 5px 0; }
+  code {
+    background: #eef2f1;
+    color: #115e59;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: .9em;
+  }
+  strong { color: var(--teal-dark); }
+  .small { font-size: 13px; color: var(--muted); }
+
+  /* Kotak "Cara jelasinnya" */
+  details.jelasin {
+    margin: 16px 0 0;
+    background: var(--teal-pale);
+    border: 1px solid var(--teal-soft);
+    border-left: 5px solid var(--teal);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  details.jelasin summary {
+    cursor: pointer;
+    font-weight: 800;
+    color: var(--teal-dark);
+    list-style: none;
+  }
+  details.jelasin summary::-webkit-details-marker { display: none; }
+  details.jelasin summary::before { content: "▸ "; }
+  details.jelasin[open] summary::before { content: "▾ "; }
+  details.jelasin[open] summary { margin-bottom: 8px; }
+  details.jelasin p { margin: 6px 0; }
+  details.jelasin p::before { content: "“"; color: var(--teal); font-weight: 800; }
+  details.jelasin p::after { content: "”"; color: var(--teal); font-weight: 800; }
+
+  /* Rantai alur request */
+  .chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 12px 0;
+  }
+  .chain-box {
+    background: var(--teal-pale);
+    border: 1px solid var(--teal-soft);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--teal-dark);
+  }
+  .chain-arrow { color: var(--teal); font-weight: 800; }
+
+  /* Tabel */
+  .table-wrap { width: 100%; overflow: hidden; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 8px 9px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  th { background: var(--teal-pale); color: var(--teal-dark); }
+  tr:nth-child(even) td { background: #fbfcfa; }
+  .yes { color: var(--teal); font-weight: 800; text-align: center; }
+  .crud th:not(:first-child), .crud td:not(:first-child) { text-align: center; }
+
+  /* Diagram */
+  .diagram {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin: 12px 0 4px;
+    cursor: zoom-in;
+  }
+  .caption { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+  .hint { font-size: 12px; color: var(--muted); }
+
+  /* Tab */
+  .tab-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0 0;
+    border-bottom: 2px solid var(--teal-soft);
+    padding-bottom: 8px;
+  }
+  .tab-list button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+  }
+  .tab-list button[aria-selected="true"] {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.is-active { display: block; }
+  .tab-panel ol { counter-reset: langkah; list-style: none; padding-left: 0; }
+  .tab-panel ol li {
+    position: relative;
+    padding: 10px 12px 10px 46px;
+    margin: 8px 0;
+    background: var(--teal-pale);
+    border: 1px solid var(--teal-soft);
+    border-radius: 10px;
+  }
+  .tab-panel ol li::before {
+    counter-increment: langkah;
+    content: counter(langkah);
+    position: absolute;
+    left: 12px;
+    top: 10px;
+    width: 24px;
+    height: 24px;
+    background: var(--teal);
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 24px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  /* Kamus */
+  .glos {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin: 8px 0;
+    background: #fff;
+  }
+  .glos summary {
+    cursor: pointer;
+    padding: 10px 14px;
+    font-weight: 800;
+    color: var(--teal-dark);
+  }
+  .glos p { margin: 0 14px 12px; color: var(--muted); }
+
+  /* Kuis */
+  .quiz-q { margin: 14px 0; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .quiz-q p.qtext { font-weight: 700; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+  .quiz-opt {
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .quiz-opt:hover:not(:disabled) { background: var(--teal-pale); border-color: var(--teal); }
+  .quiz-opt:disabled { cursor: default; opacity: .85; }
+  .quiz-opt.betul { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
+  .quiz-opt.salah { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .quiz-feedback { font-weight: 700; color: var(--teal-dark); }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 23, 21, .88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .lightbox[hidden] { display: none; }
+  .lightbox img {
+    max-width: 100%;
+    max-height: 88vh;
+    border-radius: 8px;
+    background: #fff;
+  }
+  .lb-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    font: inherit;
+    font-size: 24px;
+    line-height: 1;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    border-radius: 50%;
+    border: none;
+    background: #fff;
+    color: var(--teal-dark);
+  }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 16px 8px; }
+
+  /* Responsif kecil */
+  @media (max-width: 520px) {
+    body { font-size: 15px; }
+    .card { padding: 16px; }
+    table { font-size: 12px; }
+    th, td { padding: 6px; }
+    .topnav .brand { display: none; }
+    .navlinks a { font-size: 12px; padding: 5px 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+
+  /* CETAK / PDF */
+  @page { size: A4; margin: 16mm 14mm; }
+  @media print {
+    body { background: #fff; font-size: 10.5pt; }
+    .no-print, .topnav, .tab-list, .quiz-opts, .print-btn, .lightbox { display: none !important; }
+    main { max-width: none; padding: 0; }
+    .card {
+      box-shadow: none;
+      border: 1px solid #cbd5e1;
+      margin: 10pt 0;
+      padding: 12pt;
+    }
+    .card h2 { break-after: avoid; page-break-after: avoid; }
+    section[id] { scroll-margin-top: 0; }
+    /* Semua tab tetap tampil, berurutan */
+    .tab-panel { display: block !important; page-break-inside: avoid; break-inside: avoid; }
+    .tab-panel + .tab-panel { margin-top: 8pt; }
+    .tab-panel ol li { background: #fff; break-inside: avoid; }
+    details.jelasin { break-inside: avoid; }
+    details.jelasin summary::before { content: "Cara jelasinnya: "; }
+    .diagram { max-width: 100%; width: 100%; height: auto; break-inside: avoid; }
+    #usecase { break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
 </style>
 </head>
 <body>
 
-<section class="cover">
-  <span class="badge">FINAL PROJECT — PENGEMBANGAN WEB SERVICE</span>
-  <h1>SIPUS API</h1>
-  <p class="sub">Rangkuman Alur Backend, ERD, dan Use Case</p>
-  <p class="sub">Sistem Informasi Perpustakaan Sekolah</p>
-  <div class="meta">
-    Repository: github.com/coannanaufal-debug/0154_SIPUS_PWS<br>
-    API: https://sipus-api.vercel.app<br>
-    Swagger: https://sipus-api.vercel.app/api-docs<br>
-    Tampilan web: https://sipus-api.vercel.app/web
+<nav class="topnav no-print" aria-label="Navigasi bagian">
+  <div class="navlinks">
+    <span class="brand">SIPUS API</span>
+    <a href="#gambaran">Gambaran</a>
+    <a href="#alur">Alur</a>
+    <a href="#login">Login</a>
+    <a href="#aturan">Aturan</a>
+    <a href="#erd">ERD</a>
+    <a href="#usecase">Use Case</a>
+    <a href="#alur-bisnis">Alur Utama</a>
+    <a href="#fitur">Fitur</a>
+    <a href="#deploy">Deploy</a>
+    <a href="#kamus">Kamus</a>
+    <a href="#kuis">Kuis</a>
+    <button class="print-btn" type="button" id="printBtn">Cetak PDF</button>
   </div>
-</section>
+</nav>
 
-<h2>1. Gambaran Sistem</h2>
-<p>SIPUS API adalah REST API untuk perpustakaan sekolah. Backend mengelola katalog buku, peminjaman, pengembalian, denda keterlambatan, antrean buku habis, dan ulasan. Semua data disimpan di PostgreSQL (Supabase) melalui Sequelize ORM.</p>
-<table>
-  <tr><th>Komponen</th><th>Teknologi</th><th>Peran</th></tr>
-  <tr><td>Runtime</td><td>Node.js + Express.js</td><td>Menangani HTTP request dan response JSON</td></tr>
-  <tr><td>Database</td><td>PostgreSQL (Supabase)</td><td>Data persisten di cloud</td></tr>
-  <tr><td>ORM</td><td>Sequelize</td><td>Model, relasi, migrasi sederhana, dan transaksi</td></tr>
-  <tr><td>Keamanan</td><td>bcryptjs, JWT, Helmet, CORS, Rate Limiter</td><td>Enkripsi password, autentikasi, dan proteksi request</td></tr>
-  <tr><td>Dokumentasi</td><td>Swagger / OpenAPI</td><td>27 endpoint yang bisa dicoba langsung</td></tr>
-  <tr><td>Deploy</td><td>Vercel + Supabase</td><td>API serverless dan database online</td></tr>
-</table>
+<main>
 
-<h2>2. Arsitektur dan Alur Request</h2>
-<div class="flow">
-  <b>Client</b> (Swagger / tampilan web / Postman)
-  &rarr; <b>Helmet + CORS + Body Parser + Rate Limiter</b>
-  &rarr; <b>Routes</b>
-  &rarr; <b>verifyToken + authorizeRole + Validator</b>
-  &rarr; <b>Controller</b>
-  &rarr; <b>Model Sequelize</b>
-  &rarr; <b>Supabase PostgreSQL</b>
-  &rarr; response JSON.
+  <header class="hero">
+    <span class="badge">PROJECT AKHIR — BACKEND PEMBANGKIT WEB SERVICE</span>
+    <h1>SIPUS API</h1>
+    <p class="sub">Rangkuman alur backend, ERD, dan use case.</p>
+    <p class="sub">Sistem Informasi Perpustakaan Sekolah.</p>
+    <p class="meta">
+      Repository: github.com/coannanaufal-debug/0154_SIPUS_PWS<br>
+      API: https://sipus-api.vercel.app &nbsp;•&nbsp; Swagger: /api-docs &nbsp;•&nbsp; Tampilan web: /web
+    </p>
+  </header>
+
+  <!-- 1. GAMBARAN -->
+  <section class="card" id="gambaran">
+    <h2><span class="num">1.</span> Gambaran Singkat</h2>
+    <p>Anggap saja API seperti meja informasi perpustakaan.</p>
+    <p>Anda (atau browser, web, dan Postman) mengirim permintaan. Meja informasi menjawab dengan data berupa JSON.</p>
+    <p>Semua data buku dan siswa disimpan di Supabase. Teknisnya, Supabase memakai PostgreSQL.</p>
+    <p>Backend memakai Node.js dan Express. Kodenya memakai Sequelize agar bisa berbicara dengan database.</p>
+    <details class="jelasin">
+      <summary>Cara jelasinnya</summary>
+      <p>SIPUS API itu seperti meja informasi perpustakaan. Anda kirim permintaan, lalu API kasih jawaban JSON.</p>
+      <p>Data bukunya tidak di laptop, tapi tersimpan di Supabase di internet.</p>
+    </details>
+  </section>
+
+  <!-- 2. ALUR REQUEST -->
+  <section class="card" id="alur">
+    <h2><span class="num">2.</span> Alur Sebuah Permintaan</h2>
+    <p>Setiap permintaan lewat jalur yang sama. Ikuti kotak dari kiri ke kanan.</p>
+    <div class="chain" role="list" aria-label="Alur request dari client sampai jawaban">
+      <span class="chain-box" role="listitem">Client</span><span class="chain-arrow" aria-hidden="true">→</span>
+      <span class="chain-box" role="listitem">Helmet + CORS</span><span class="chain-arrow" aria-hidden="true">→</span>
+      <span class="chain-box" role="listitem">Routes</span><span class="chain-arrow" aria-hidden="true">→</span>
+      <span class="chain-box" role="listitem">Cek login &amp; role</span><span class="chain-arrow" aria-hidden="true">→</span>
+      <span class="chain-box" role="listitem">Controller</span><span class="chain-arrow" aria-hidden="true">→</span>
+      <span class="chain-box" role="listitem">Model</span><span class="chain-arrow" aria-hidden="true">→</span>
+      <span class="chain-box" role="listitem">Database</span><span class="chain-arrow" aria-hidden="true">→</span>
+      <span class="chain-box" role="listitem">Jawaban JSON</span>
+    </div>
+    <ul>
+      <li><code>Helmet</code> dan <code>CORS</code> menjaga keamanan dan aturan akses.</li>
+      <li><code>Routes</code> memutuskan ke mana permintaan pergi.</li>
+      <li>Sistem mengecek login dan role dulu, baru lanjut.</li>
+      <li><code>Controller</code> menjalankan logika. <code>Model</code> mengurus data.</li>
+    </ul>
+    <details class="jelasin">
+      <summary>Cara jelasinnya</summary>
+      <p>Permintaan masuk lewat depan, dicek dulu, lalu diteruskan ke bagian dalam.</p>
+      <p>Terakhir, jawaban dari database dikirim balik ke pemakai lewat JSON. Jalur ini berlaku untuk semua endpoint.</p>
+    </details>
+  </section>
+
+  <!-- 3. LOGIN & HAK -->
+  <section class="card" id="login">
+    <h2><span class="num">3.</span> Login dan Hak Akses</h2>
+    <p>Setelah login, sistem memberi dua kunci: <strong>access token</strong> dan <strong>refresh token</strong>.</p>
+    <table>
+      <tr><th>Jenis kunci</th><th>Berlaku</th><th>Fungsi</th></tr>
+      <tr><td>Access token</td><td>15 menit</td><td>Pembuktian bahwa Anda sudah login.</td></tr>
+      <tr><td>Refresh token</td><td>7 hari</td><td>Membuat access token baru saat habis.</td></tr>
+    </table>
+    <p>Refresh token memakai <em>rotation</em>. Artinya, kunci lama langsung mati setelah dipakai sekali.</p>
+    <p>Hak akses diatur menurut role:</p>
+    <table>
+      <tr><th>Role</th><th>Boleh apa saja?</th></tr>
+      <tr><td>siswa</td><td>Lihat buku, pinjam, kembalikan punya sendiri, antre, bayar denda, dan menulis ulasan.</td></tr>
+      <tr><td>petugas</td><td>Kelola buku, penulis, kategori, dan memproses pinjaman siswa.</td></tr>
+      <tr><td>admin</td><td>Semua hak petugas, plus kelola akun dan hapus data.</td></tr>
+    </table>
+    <details class="jelasin">
+      <summary>Cara jelasinnya</summary>
+      <p>Access token itu tiket masuk, berlaku 15 menit. Kalau habis, refresh token yang memperbaruinya.</p>
+      <p>Role menentukan siapa boleh apa. Siswa pinjam, petugas kelola buku, admin kelola akun.</p>
+    </details>
+  </section>
+
+  <!-- 4. ATURAN & ERROR -->
+  <section class="card" id="aturan">
+    <h2><span class="num">4.</span> Aturan dan Pesan Error</h2>
+    <p>Sebelum diproses, data dicek dulu oleh <strong>validator</strong>. Selain itu, ada aturan bisnis.</p>
+    <ul>
+      <li>Maksimal 3 buku aktif per siswa.</li>
+      <li>Pinjaman berlaku 7 hari.</li>
+      <li>Denda Rp1.000 per hari keterlambatan.</li>
+      <li>Denda belum lunas membuat siswa tidak bisa meminjam lagi.</li>
+    </ul>
+    <p>Saat ada masalah, API mengirim kode status. Kodenya mudah ditebak:</p>
+    <table>
+      <tr><th>Kode</th><th>Artinya sederhana</th></tr>
+      <tr><td>200</td><td>Berhasil.</td></tr>
+      <tr><td>201</td><td>Data baru berhasil dibuat.</td></tr>
+      <tr><td>400 / 422</td><td>Isian salah atau tidak lengkap.</td></tr>
+      <tr><td>401</td><td>Belum login.</td></tr>
+      <tr><td>403</td><td>Sudah login, tapi tidak diizinkan.</td></tr>
+      <tr><td>404</td><td>Data tidak ditemukan.</td></tr>
+      <tr><td>409</td><td>Bentrok, misalnya data sudah dipakai.</td></tr>
+      <tr><td>429</td><td>Terlalu banyak permintaan, pelan-pelan saja.</td></tr>
+    </table>
+    <p class="small">Format pesan error: <code>{ success: false, message, details? }</code>. Pesannya dibuat ramah pengguna.</p>
+    <details class="jelasin">
+      <summary>Cara jelasinnya</summary>
+      <p>Validator menjaga agar data tetap rapi. Kalau aturan dilanggar, API kirim kode error.</p>
+      <p>Contoh: 401 berarti belum login, 403 berarti Anda tidak punya hak.</p>
+    </details>
+  </section>
+
+  <!-- 5. ERD -->
+  <section class="card" id="erd">
+    <h2><span class="num">5.</span> ERD — Peta Data</h2>
+    <p>ERD adalah peta hubungan antar data. Cara membacanya:</p>
+    <ul>
+      <li>Kotak = entitas, misalnya BUKU atau SISWA.</li>
+      <li>Oval = atribut, misalnya judul atau nama.</li>
+      <li>Belah ketupat = relasi, misalnya "meminjam".</li>
+      <li>Tanda <code>1/N</code> = kardinalitas, yaitu berapa banyak hubungannya.</li>
+    </ul>
+    <p><strong>Penting:</strong> PK, FK, dan UK <em>tidak</em> ditampilkan di ERD konseptual. Penanda itu muncul nanti di tabel.</p>
+    <img class="diagram zoomable" src="diagrams/erd.png" alt="Diagram ERD SIPUS API">
+    <p class="caption">Gambar: docs/diagrams/erd.png. Klik gambar untuk memperbesar.</p>
+    <table>
+      <tr><th>Entitas 1</th><th>Relasi</th><th>Entitas 2</th><th>Kardinalitas</th></tr>
+      <tr><td>PENULIS</td><td>menulis</td><td>BUKU</td><td>1 : N</td></tr>
+      <tr><td>SISWA</td><td>meminjam</td><td>PEMINJAMAN</td><td>1 : N</td></tr>
+      <tr><td>PEMINJAMAN</td><td>menghasilkan</td><td>DENDA</td><td>1 : 1</td></tr>
+      <tr><td>BUKU</td><td>diulas pada</td><td>ULASAN</td><td>1 : N</td></tr>
+    </table>
+    <details class="jelasin">
+      <summary>Cara jelasinnya</summary>
+      <p>ERD ini peta data. Kotak itu benda, oval itu cirinya, belah ketupat itu hubungannya.</p>
+      <p>Contoh: satu siswa bisa banyak peminjaman. Satu peminjaman cukup satu denda.</p>
+      <p>PK dan FK belum ada di sini. Itu muncul saat data dibuat jadi tabel.</p>
+    </details>
+  </section>
+
+  <!-- 6. USE CASE -->
+  <section class="card" id="usecase">
+    <h2><span class="num">6.</span> Use Case — Include dan Extend</h2>
+    <p>Gambar ini menunjukkan siapa melakukan apa.</p>
+    <p><strong>include</strong> = bagian wajib. <strong>extend</strong> = bagian yang hanya muncul kalau syarat terpenuhi.</p>
+    <img class="diagram zoomable" src="diagrams/use-case.png" alt="Diagram use case SIPUS API">
+    <p class="caption">Gambar: docs/diagrams/use-case.png. Klik gambar untuk memperbesar.</p>
+    <table>
+      <tr><th>Jenis</th><th>Contoh mudah</th><th>Kapan dipakai</th></tr>
+      <tr><td>include</td><td>Pinjam buku → cek stok dan aturan.</td><td>Selalu dicek setiap pinjam.</td></tr>
+      <tr><td>include</td><td>Tulis ulasan → cek riwayat.</td><td>Wajib cek dulu.</td></tr>
+      <tr><td>include</td><td>Kelola katalog → login.</td><td>Hanya petugas atau admin.</td></tr>
+      <tr><td>extend</td><td>Masuk antrean → pinjam buku.</td><td>Kalau stok habis.</td></tr>
+      <tr><td>extend</td><td>Denda otomatis → kembalikan buku.</td><td>Kalau terlewat jatuh tempo.</td></tr>
+      <tr><td>extend</td><td>Cari dan filter → lihat katalog.</td><td>Kalau pengguna ingin mencari.</td></tr>
+    </table>
+    <details class="jelasin">
+      <summary>Cara jelasinnya</summary>
+      <p>Use case menunjukkan kegiatan dan siapa yang melakukannya.</p>
+      <p>Include itu langkah wajib. Extend itu langkah tambahan, misalnya denda muncul kalau telat.</p>
+    </details>
+  </section>
+
+  <!-- 7. ALUR UTAMA (TAB) -->
+  <section class="card" id="alur-bisnis">
+    <h2><span class="num">7.</span> Alur Utama</h2>
+    <p>Pilih tab untuk melihat langkahnya. Gunakan tombol atau panah keyboard.</p>
+    <div class="tab-list" role="tablist" aria-label="Lima alur utama SIPUS">
+      <button type="button" role="tab" id="tabbtn-pinjam" aria-controls="tab-pinjam" aria-selected="true" tabindex="0">Pinjam Buku</button>
+      <button type="button" role="tab" id="tabbtn-kembali" aria-controls="tab-kembali" aria-selected="false" tabindex="-1">Kembalikan Buku</button>
+      <button type="button" role="tab" id="tabbtn-denda" aria-controls="tab-denda" aria-selected="false" tabindex="-1">Denda</button>
+      <button type="button" role="tab" id="tabbtn-antrean" aria-controls="tab-antrean" aria-selected="false" tabindex="-1">Antrean</button>
+      <button type="button" role="tab" id="tabbtn-ulasan" aria-controls="tab-ulasan" aria-selected="false" tabindex="-1">Ulasan</button>
+    </div>
+
+    <div class="tab-panel is-active" role="tabpanel" id="tab-pinjam" aria-labelledby="tabbtn-pinjam">
+      <h3>Pinjam Buku</h3>
+      <ol>
+        <li>Siswa mengirim <code>POST /api/loans</code> dengan <code>book_id</code>.</li>
+        <li>Sistem mengecek stok, jumlah pinjaman aktif (maksimal 3), dan denda yang belum lunas.</li>
+        <li>Saat semua aman, transaksi dibuat dan stok buku berkurang satu.</li>
+        <li>Tanggal kembali dijadikan tanggal pinjam ditambah 7 hari.</li>
+      </ol>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="tab-kembali" aria-labelledby="tabbtn-kembali" hidden>
+      <h3>Kembalikan Buku</h3>
+      <ol>
+        <li>Siswa atau petugas mengirim <code>PUT /api/loans/:id/return</code>.</li>
+        <li>Sistem mencatat tanggal kembali dan menambah stok buku.</li>
+        <li>Jika lewat jatuh tempo, sistem membuat denda otomatis.</li>
+      </ol>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="tab-denda" aria-labelledby="tabbtn-denda" hidden>
+      <h3>Denda</h3>
+      <ol>
+        <li>Denda dihitung Rp1.000 dikali jumlah hari keterlambatan.</li>
+        <li>Siswa membayar lewat <code>PUT /api/fines/:id/pay</code>.</li>
+        <li>Bisa dibayar sebagian atau lunas. Statusnya berubah jadi <code>partial</code> atau <code>paid</code>.</li>
+        <li>Selama denda belum lunas, siswa tidak boleh pinjam buku baru.</li>
+      </ol>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="tab-antrean" aria-labelledby="tabbtn-antrean" hidden>
+      <h3>Antrean</h3>
+      <ol>
+        <li>Saat stok habis, siswa masuk antre lewat <code>POST /api/reservations</code>.</li>
+        <li>Antrean berlaku 2 hari saat buku sudah tersedia.</li>
+        <li>Petugas mengubah status menjadi <code>ready</code> saat buku tersedia.</li>
+      </ol>
+    </div>
+
+    <div class="tab-panel" role="tabpanel" id="tab-ulasan" aria-labelledby="tabbtn-ulasan" hidden>
+      <h3>Ulasan</h3>
+      <ol>
+        <li>Siswa boleh mengulas hanya jika pernah meminjam buku itu.</li>
+        <li>Satu siswa hanya boleh satu ulasan untuk setiap buku.</li>
+        <li>Siswa memberi rating 1 sampai 5, lalu menulis komentar.</li>
+        <li>Simpan lewat <code>POST /api/reviews</code>.</li>
+      </ol>
+    </div>
+
+    <details class="jelasin">
+      <summary>Cara jelasinnya</summary>
+      <p>Lima alur utamanya: pinjam, kembalikan, denda, antrean, dan ulasan.</p>
+      <p>Ingat angkanya: maksimal 3 buku, pinjam 7 hari, denda Rp1.000 per hari.</p>
+      <p>Buku habis? Masuk antre. Ulasan hanya untuk buku yang pernah dipinjam.</p>
+    </details>
+  </section>
+
+  <!-- 8. FITUR -->
+  <section class="card" id="fitur">
+    <h2><span class="num">8.</span> Fitur dan Endpoint</h2>
+    <p>CRUDS artinya: <strong>tambah</strong> (C), <strong>lihat</strong> (R), <strong>ubah</strong> (U), <strong>hapus</strong> (D), dan <strong>cari</strong> (S).</p>
+    <div class="table-wrap">
+      <table class="crud">
+        <tr><th>Fitur</th><th>Endpoint</th><th>C</th><th>R</th><th>U</th><th>D</th><th>S</th></tr>
+        <tr><td>Buku</td><td>/api/books</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Penulis</td><td>/api/authors</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Kategori</td><td>/api/categories</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Peminjaman</td><td>/api/loans</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Denda</td><td>/api/fines</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Antrean</td><td>/api/reservations</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Ulasan</td><td>/api/reviews</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Pengguna</td><td>/api/users</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      </table>
+    </div>
+    <p class="small">Ada 27 endpoint. Semua detail dan skemanya ada di <code>/api-docs.json</code>.</p>
+    <details class="jelasin">
+      <summary>Cara jelasinnya</summary>
+      <p>Hampir semua fitur bisa ditambah, dilihat, diubah, dihapus, dan dicari.</p>
+      <p>Ada delapan fitur: buku, penulis, kategori, pinjaman, denda, antrean, ulasan, dan pengguna.</p>
+    </details>
+  </section>
+
+  <!-- 9. DEPLOY & DEMO -->
+  <section class="card" id="deploy">
+    <h2><span class="num">9.</span> Deploy dan Cara Demo</h2>
+    <p>API dipasang di <strong>Vercel</strong>. Database-nya di <strong>Supabase</strong>.</p>
+    <ul>
+      <li>Dokumen interaktif ada di <code>/api-docs</code> (Swagger).</li>
+      <li>Tampilan web sederhana ada di <code>/web</code>.</li>
+      <li>Kunci dan pengaturan disimpan aman di Vercel.</li>
+    </ul>
+    <p><strong>Akun demo:</strong></p>
+    <table>
+      <tr><th>Role</th><th>Email</th><th>Password</th></tr>
+      <tr><td>admin</td><td>admin@sipus.test</td><td>Admin123!</td></tr>
+      <tr><td>petugas</td><td>petugas@sipus.test</td><td>Petugas123!</td></tr>
+      <tr><td>siswa</td><td>siswa@sipus.test</td><td>Siswa123!</td></tr>
+    </table>
+    <p><strong>Cara demo 3 langkah:</strong></p>
+    <ol>
+      <li>Buka <code>/web</code>.</li>
+      <li>Login pakai salah satu akun demo di atas.</li>
+      <li>Coba lihat katalog, lalu coba pinjam buku.</li>
+    </ol>
+    <p class="small">Di Swagger: klik <strong>Authorize</strong>, masukkan access token dari login, lalu klik <strong>Try it out</strong>.</p>
+    <details class="jelasin">
+      <summary>Cara jelasinnya</summary>
+      <p>API online di Vercel, datanya di Supabase. Tampilan web ada di /web.</p>
+      <p>Untuk demo: buka /web, login pakai akun demo, lalu coba pinjam buku.</p>
+      <p>Di Swagger, klik Authorize dulu sebelum mencoba endpoint.</p>
+    </details>
+  </section>
+
+  <!-- 10. KAMUS -->
+  <section class="card" id="kamus">
+    <h2><span class="num">10.</span> Kamus Singkat</h2>
+    <p>Klik kata di bawah untuk melihat artinya.</p>
+
+    <details class="glos">
+      <summary>JWT</summary>
+      <p>Tiket digital saat login. Isinya informasi Anda, jadi sistem tahu siapa yang meminta.</p>
+    </details>
+    <details class="glos">
+      <summary>Refresh token</summary>
+      <p>Kunci cadangan yang lebih awet. Dipakai untuk membuat tiket baru saat tiket lama habis.</p>
+    </details>
+    <details class="glos">
+      <summary>RBAC</summary>
+      <p>Cara memberi hak menurut role. Siswa, petugas, dan admin punya hak berbeda.</p>
+    </details>
+    <details class="glos">
+      <summary>Middleware</summary>
+      <p>Pemeriksa di tengah jalan. Ia mengecek login, role, atau format sebelum permintaan lanjut.</p>
+    </details>
+    <details class="glos">
+      <summary>ORM</summary>
+      <p>Jembatan antara kode dan database. Di sini memakai Sequelize, jadi tidak perlu menulis SQL manual.</p>
+    </details>
+    <details class="glos">
+      <summary>CRUD / Search</summary>
+      <p>Tambah, lihat, ubah, hapus, dan cari data. Itu kegiatan utama hampir semua endpoint.</p>
+    </details>
+    <details class="glos">
+      <summary>Swagger</summary>
+      <p>Halaman dokumentasi API. Di sini Anda bisa mencoba endpoint langsung tanpa aplikasi tambahan.</p>
+    </details>
+    <details class="glos">
+      <summary>CORS</summary>
+      <p>Aturan yang mengizinkan web dari alamat lain memanggil API dengan aman.</p>
+    </details>
+
+    <details class="jelasin">
+      <summary>Cara jelasinnya</summary>
+      <p>Kamus ini untuk kata-kata yang sering muncul. Tidak perlu hafal semua.</p>
+      <p>Cukup paham artinya, lalu tunjukkan di kode saat ditanya.</p>
+    </details>
+  </section>
+
+  <!-- 11. KUIS -->
+  <section class="card" id="kuis">
+    <h2><span class="num">11.</span> Kuis Cepat</h2>
+    <p>Coba jawab tiga pertanyaan ini. Klik satu jawaban untuk melihat hasilnya.</p>
+
+    <div class="quiz-q">
+      <p class="qtext">1. Berapa lama access token berlaku?</p>
+      <div class="quiz-opts no-print">
+        <button type="button" class="quiz-opt" data-correct="true" data-info="Access token berlaku 15 menit. Refresh token berlaku 7 hari.">15 menit</button>
+        <button type="button" class="quiz-opt" data-correct="false" data-info="Itu refresh token. Access token hanya berlaku 15 menit.">7 hari</button>
+        <button type="button" class="quiz-opt" data-correct="false" data-info="Belum. Access token berlaku 15 menit, bukan 30 menit.">30 menit</button>
+      </div>
+      <div class="quiz-feedback" hidden role="status"></div>
+    </div>
+
+    <div class="quiz-q">
+      <p class="qtext">2. Siswa sudah punya 3 buku aktif. Apa yang terjadi jika pinjam lagi?</p>
+      <div class="quiz-opts no-print">
+        <button type="button" class="quiz-opt" data-correct="false" data-info="Belum. Sistem menolak karena batasnya tiga buku aktif.">Boleh, jadi empat buku</button>
+        <button type="button" class="quiz-opt" data-correct="true" data-info="Maksimal tiga buku aktif per siswa. Kembalikan dulu sebelum pinjam lagi.">Ditolak, kembalikan dulu</button>
+        <button type="button" class="quiz-opt" data-correct="false" data-info="Belum. Pinjaman tidak otomatis diperpanjang. Siswa harus mengembalikan buku.">Diperpanjang otomatis</button>
+      </div>
+      <div class="quiz-feedback" hidden role="status"></div>
+    </div>
+
+    <div class="quiz-q">
+      <p class="qtext">3. Kapan siswa boleh menulis ulasan?</p>
+      <div class="quiz-opts no-print">
+        <button type="button" class="quiz-opt" data-correct="false" data-info="Belum. Semua siswa boleh melihat katalog, tapi tidak semua boleh mengulas.">Kapan saja asal terdaftar</button>
+        <button type="button" class="quiz-opt" data-correct="true" data-info="Ulasan hanya untuk buku yang pernah dipinjam, satu ulasan per siswa per buku.">Hanya jika pernah meminjam buku itu</button>
+        <button type="button" class="quiz-opt" data-correct="false" data-info="Belum. Rating saja tidak cukup. Siswa harus punya riwayat pinjaman buku itu.">Setelah memberi rating 5</button>
+      </div>
+      <div class="quiz-feedback" hidden role="status"></div>
+    </div>
+
+    <details class="jelasin">
+      <summary>Cara jelasinnya</summary>
+      <p>Kuis ini cuma latihan. Kalau salah, baca penjelasannya lalu coba pahami lagi.</p>
+      <p>Tiga kunci yang sering ditanya: 15 menit, maksimal 3 buku, dan ulasan hanya untuk buku yang pernah dipinjam.</p>
+    </details>
+  </section>
+
+  <footer>SIPUS API — rangkuman backend. Dokumen pendukung: ERD, Use Case, README, dan Swagger OpenAPI.</footer>
+</main>
+
+<!-- Lightbox gambar -->
+<div class="lightbox no-print" id="lightbox" role="dialog" aria-modal="true" aria-label="Gambar diperbesar" hidden>
+  <button type="button" class="lb-close" id="lbClose" aria-label="Tutup gambar">×</button>
+  <img id="lbImg" src="" alt="">
 </div>
-<ol>
-  <li><code>src/app.js</code> merakit middleware global dan memasang router di <code>/api</code>.</li>
-  <li><code>src/routes/</code> menentukan endpoint sekaligus middleware yang dipakai.</li>
-  <li><code>src/controllers/</code> berisi logika bisnis dan pemanggilan model.</li>
-  <li><code>src/models/</code> mendefinisikan tabel, relasi, dan aturan data.</li>
-  <li><code>src/middlewares/errorHandler.js</code> menangani semua error secara terpusat.</li>
-</ol>
 
-<h2>3. Autentikasi dan Hak Akses</h2>
-<h3>JWT Access + Refresh</h3>
-<ul>
-  <li>Saat login, server membuat <b>access token</b> (15 menit) dan <b>refresh token</b> (7 hari).</li>
-  <li>Refresh token disimpan di tabel <code>users.refresh_token</code>.</li>
-  <li>Endpoint <code>POST /api/auth/refresh-token</code> memakai <b>rotation</b>: refresh token lama langsung tidak berlaku setelah dipakai.</li>
-  <li>Frontend menyimpan token di <code>localStorage</code> dan mencoba refresh sekali saat menerima 401.</li>
-</ul>
-<h3>RBAC</h3>
-<table>
-  <tr><th>Role</th><th>Hak utama</th></tr>
-  <tr><td>siswa</td><td>Lihat katalog, pinjam, kembalikan pinjaman sendiri, masuk antrean, bayar denda, menulis ulasan</td></tr>
-  <tr><td>petugas</td><td>Kelola buku/penulis/kategori, proses pinjam untuk siswa, kelola denda dan antrean</td></tr>
-  <tr><td>admin</td><td>Semua hak petugas + kelola akun pengguna dan menghapus data</td></tr>
-</table>
+<script>
+(function () {
+  'use strict';
 
-<h2>4. Validasi, Error, dan Middleware</h2>
-<ul>
-  <li><b>Validator</b> memeriksa format email, panjang password, tipe data, dan batas nilai.</li>
-  <li><b>AppError</b> membawa status code dan pesan yang ramah pengguna.</li>
-  <li><b>errorHandler</b> merapikan error Sequelize, error multer, dan error umum menjadi satu format JSON.</li>
-  <li><b>Format error:</b> <code>{ success: false, message, details? }</code>.</li>
-  <li><b>Status code:</b> 200 sukses, 201 dibuat, 400/422 validasi, 401 belum login, 403 tidak diizinkan, 404 tidak ditemukan, 409 konflik, 429 terlalu banyak request.</li>
-</ul>
+  /* Navigasi: tandai bagian yang sedang dibaca */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.navlinks a'));
+  var sections = navLinks
+    .map(function (a) { return document.querySelector(a.getAttribute('href')); })
+    .filter(Boolean);
 
-<h2 class="page-break">5. ERD — Konsep Data</h2>
-<p>ERD memodelkan konsep data dan hubungan antar entitas. Mengikuti panduan Gliffy: kotak adalah entitas, oval adalah atribut, belah ketupat adalah relasi, dan crow's foot menunjukkan kardinalitas. ERD tidak memuat PK/FK/UK karena penanda tersebut merupakan hasil pemetaan ke struktur tabel.</p>
-<img class="diagram" src="diagrams/erd.png" alt="ERD SIPUS">
-<p class="caption">Gambar: docs/diagrams/erd.png — sumber editable: erd.drawio.</p>
-<table>
-  <tr><th>Entitas 1</th><th>Relasi</th><th>Entitas 2</th><th>Kardinalitas</th></tr>
-  <tr><td>PENULIS</td><td>menulis</td><td>BUKU</td><td>1 : N</td></tr>
-  <tr><td>KATEGORI</td><td>mengelompokkan</td><td>BUKU</td><td>1 : N</td></tr>
-  <tr><td>SISWA</td><td>meminjam</td><td>PEMINJAMAN</td><td>1 : N</td></tr>
-  <tr><td>PETUGAS</td><td>memproses</td><td>PEMINJAMAN</td><td>1 : N</td></tr>
-  <tr><td>BUKU</td><td>dipinjam pada</td><td>PEMINJAMAN</td><td>1 : N</td></tr>
-  <tr><td>PEMINJAMAN</td><td>menghasilkan</td><td>DENDA</td><td>1 : 1</td></tr>
-  <tr><td>SISWA</td><td>mengantre</td><td>ANTREAN</td><td>1 : N</td></tr>
-  <tr><td>BUKU</td><td>diantre pada</td><td>ANTREAN</td><td>1 : N</td></tr>
-  <tr><td>SISWA</td><td>menulis</td><td>ULASAN</td><td>1 : N</td></tr>
-  <tr><td>BUKU</td><td>diulas pada</td><td>ULASAN</td><td>1 : N</td></tr>
-</table>
+  function tandaiNav(id) {
+    navLinks.forEach(function (link) {
+      var aktif = link.getAttribute('href') === '#' + id;
+      link.classList.toggle('active', aktif);
+      if (aktif) { link.setAttribute('aria-current', 'true'); }
+      else { link.removeAttribute('aria-current'); }
+    });
+  }
 
-<h2 class="page-break">6. Use Case — Include dan Extend</h2>
-<p>Panah solid menghubungkan aktor ke use case. Panah putus-putus menunjukkan <code>&lt;&lt;include&gt;&gt;</code> untuk bagian wajib dan <code>&lt;&lt;extend&gt;&gt;</code> untuk bagian bersyarat.</p>
-<img class="diagram" src="diagrams/use-case.png" alt="Use Case SIPUS">
-<p class="caption">Gambar: docs/diagrams/use-case.png — sumber editable: use-case.drawio.</p>
-<table>
-  <tr><th>Jenis</th><th>Use case</th><th>Kondisi / alasan</th></tr>
-  <tr><td>include</td><td>Pinjam Buku → Cek Stok &amp; Aturan</td><td>Wajib cek stok, maksimal 3 pinjaman, dan denda lunas</td></tr>
-  <tr><td>include</td><td>Tulis Ulasan → Cek Riwayat</td><td>Hanya untuk buku yang pernah dipinjam</td></tr>
-  <tr><td>include</td><td>Kelola Katalog → Login</td><td>Perubahan hanya untuk petugas/admin</td></tr>
-  <tr><td>extend</td><td>Masuk Antrean → Pinjam Buku</td><td>Stok habis</td></tr>
-  <tr><td>extend</td><td>Buat Denda Otomatis → Kembalikan Buku</td><td>Terlewat jatuh tempo</td></tr>
-  <tr><td>extend</td><td>Cari &amp; Filter → Lihat Katalog</td><td>Pengguna ingin mencari atau menyaring</td></tr>
-</table>
+  /* Tandai bagian yang sedang dibaca: bagian terakhir yang sudah melewati garis atas */
+  function cekPosisi() {
+    if (!sections.length) { return; }
+    var garis = window.innerHeight * 0.3;
+    var aktif = sections[0];
+    sections.forEach(function (s) {
+      if (s.getBoundingClientRect().top <= garis) { aktif = s; }
+    });
+    var diDasar = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    if (diDasar) { aktif = sections[sections.length - 1]; }
+    tandaiNav(aktif.id);
+  }
+  window.addEventListener('scroll', cekPosisi, { passive: true });
+  window.addEventListener('resize', cekPosisi);
+  window.addEventListener('hashchange', function () { setTimeout(cekPosisi, 50); });
+  cekPosisi();
 
-<h2>7. Alur Bisnis Utama</h2>
-<h3>Peminjaman</h3>
-<ol>
-  <li>Siswa mengirim <code>POST /api/loans</code> dengan <code>book_id</code>.</li>
-  <li>Sistem mengecek stok, jumlah pinjaman aktif (maksimal 3), dan denda belum lunas.</li>
-  <li>Transaksi database dibuat: data <code>loans</code> masuk dan <code>books.stock_available</code> berkurang.</li>
-  <li><code>due_date</code> = tanggal pinjam + 7 hari.</li>
-</ol>
-<h3>Pengembalian dan Denda</h3>
-<ol>
-  <li><code>PUT /api/loans/:id/return</code> mencatat tanggal kembali dan menambah stok.</li>
-  <li>Jika terlambat, sistem membuat <code>fines</code> sebesar Rp1.000 × hari keterlambatan.</li>
-  <li><code>PUT /api/fines/:id/pay</code> membayar sebagian atau seluruhnya; status berubah menjadi <code>partial</code> atau <code>paid</code>.</li>
-</ol>
-<h3>Antrean dan Ulasan</h3>
-<ul>
-  <li>Saat stok habis, siswa masuk antrean melalui <code>POST /api/reservations</code>.</li>
-  <li>Petugas mengubah status antrean menjadi <code>ready</code> saat buku tersedia.</li>
-  <li>Ulasan hanya bisa dibuat setelah siswa memiliki riwayat peminjaman buku tersebut; satu siswa hanya satu ulasan per buku.</li>
-</ul>
+  /* Tab alur utama */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function pilihTab(tab) {
+    tabs.forEach(function (t) {
+      var dipilih = t === tab;
+      t.setAttribute('aria-selected', dipilih ? 'true' : 'false');
+      t.tabIndex = dipilih ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
+      panel.classList.toggle('is-active', dipilih);
+      panel.hidden = !dipilih;
+    });
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { pilihTab(tab); });
+    tab.addEventListener('keydown', function (e) {
+      var idx = null;
+      if (e.key === 'ArrowRight') { idx = (i + 1) % tabs.length; }
+      else if (e.key === 'ArrowLeft') { idx = (i - 1 + tabs.length) % tabs.length; }
+      else if (e.key === 'Home') { idx = 0; }
+      else if (e.key === 'End') { idx = tabs.length - 1; }
+      if (idx !== null) {
+        e.preventDefault();
+        tabs[idx].focus();
+        pilihTab(tabs[idx]);
+      }
+    });
+  });
 
-<h2>8. Fitur CRUDS dan Endpoint</h2>
-<table>
-  <tr><th>Fitur</th><th>Endpoint utama</th><th>C</th><th>R</th><th>U</th><th>D</th><th>S</th></tr>
-  <tr><td>Buku</td><td>/api/books</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-  <tr><td>Penulis</td><td>/api/authors</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-  <tr><td>Kategori</td><td>/api/categories</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-  <tr><td>Peminjaman</td><td>/api/loans</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-  <tr><td>Denda</td><td>/api/fines</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-  <tr><td>Antrean</td><td>/api/reservations</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-  <tr><td>Ulasan</td><td>/api/reviews</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-  <tr><td>Pengguna</td><td>/api/users</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-</table>
-<p>CRUDS = Create, Read, Update, Delete, Search. Seluruh endpoint dan skemanya ada di <code>/api-docs.json</code>.</p>
+  /* Kuis */
+  document.querySelectorAll('.quiz-q').forEach(function (q) {
+    var tombol = Array.prototype.slice.call(q.querySelectorAll('.quiz-opt'));
+    var feedback = q.querySelector('.quiz-feedback');
+    tombol.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (q.dataset.selesai) { return; }
+        q.dataset.selesai = '1';
+        var benar = btn.getAttribute('data-correct') === 'true';
+        tombol.forEach(function (b) { b.disabled = true; });
+        btn.classList.add(benar ? 'betul' : 'salah');
+        feedback.textContent = (benar ? 'Betul! ' : 'Belum tepat. ') + btn.getAttribute('data-info');
+        feedback.hidden = false;
+      });
+    });
+  });
 
-<h2>9. Deploy dan Cara Demo</h2>
-<ul>
-  <li>Backend di-deploy ke Vercel sebagai serverless function <code>api/index.js</code>.</li>
-  <li>Database Supabase memakai host pooler port <code>6543</code> dan SSL aktif.</li>
-  <li>Environment variable disimpan di Vercel: kredensial DB, JWT secret, CORS, dan pengaturan file.</li>
-  <li>File upload di Vercel disimpan di folder sementara <code>/tmp</code> karena filesystem project bersifat read-only.</li>
-</ul>
-<p><b>Cara demo cepat:</b> buka <code>/web</code>, login dengan akun demo, lalu coba katalog dan peminjaman. Untuk penjelasan teknis, buka <code>/api-docs</code>, klik <b>Authorize</b>, masukkan access token dari login, lalu coba endpoint.</p>
+  /* Lightbox diagram */
+  var lightbox = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  var lbClose = document.getElementById('lbClose');
+  var focusSebelumnya = null;
 
-<footer>SIPUS API — rangkuman backend | Dokumen pendukung: ERD, Use Case, README, dan Swagger OpenAPI.</footer>
+  function bukaGambar(gambar) {
+    focusSebelumnya = document.activeElement;
+    lbImg.src = gambar.getAttribute('src');
+    lbImg.alt = gambar.getAttribute('alt') || '';
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+    lbClose.focus();
+  }
+  function tutupGambar() {
+    lightbox.hidden = true;
+    lbImg.src = '';
+    document.body.style.overflow = '';
+    if (focusSebelumnya && typeof focusSebelumnya.focus === 'function') {
+      focusSebelumnya.focus();
+    }
+  }
+  document.querySelectorAll('.zoomable').forEach(function (img) {
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', 'Buka gambar besar: ' + img.alt);
+    img.addEventListener('click', function () { bukaGambar(img); });
+    img.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        bukaGambar(img);
+      }
+    });
+  });
+  lbClose.addEventListener('click', tutupGambar);
+  lightbox.addEventListener('click', function (e) {
+    if (e.target === lightbox) { tutupGambar(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !lightbox.hidden) { tutupGambar(); }
+  });
 
+  /* Cetak: buka semua <details>, kembalikan setelah selesai */
+  var semuaDetails = Array.prototype.slice.call(document.querySelectorAll('details'));
+  var keadaanAwal = null;
+  window.addEventListener('beforeprint', function () {
+    keadaanAwal = semuaDetails.map(function (d) { return d.open; });
+    semuaDetails.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    if (keadaanAwal) {
+      semuaDetails.forEach(function (d, i) { d.open = keadaanAwal[i]; });
+      keadaanAwal = null;
+    }
+  });
+  document.getElementById('printBtn').addEventListener('click', function () {
+    window.print();
+  });
+})();
+</script>
 </body>
 </html>
