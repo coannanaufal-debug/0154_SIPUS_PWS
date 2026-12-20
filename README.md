@@ -492,7 +492,7 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 | 6 | Minggu ke-6 | Pengujian otomatis seluruh alur, perbaikan bug, dan pengecekan jalur deploy | Selesai |
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 56 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 58 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -550,8 +550,10 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 56 commit), tidak di-push
 | 52 | `docs: memperbarui README dan jumlah commit` | Sinkronisasi dokumentasi |
 | 53 | `docs: mengubah ERD menjadi konseptual sesuai Gliffy` | Revisi ERD |
 | 54 | `docs: memperbarui PDF dan README setelah revisi ERD` | Sinkronisasi dokumentasi |
-| 55 | `docs: menyamakan atribut ERD dengan kolom database` | Penyesuaian ERD |
-| 56 | `docs: memperbarui PDF setelah ERD disesuaikan` | Sinkronisasi dokumentasi |
+| 55 | `docs: menambahkan ERD baru ke dalam dokumentasi` | ERD dari pengguna |
+| 56 | `docs: menyamakan atribut ERD dengan kolom database` | Penyesuaian ERD |
+| 57 | `docs: memperbarui PDF setelah ERD disesuaikan` | Sinkronisasi dokumentasi |
+| 58 | `docs: membetulkan jumlah commit di README` | Sinkronisasi dokumentasi |
 
 ---
 
