@@ -190,6 +190,72 @@
   }
   .chain-arrow { color: var(--teal); font-weight: 800; }
 
+  /* Cuplikan kode: tampilan seperti screenshot editor */
+  .code-shot {
+    margin: 14px 0 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #0f172a;
+    background: #0f172a;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, .16);
+  }
+  .code-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #1e293b;
+    border-bottom: 1px solid #334155;
+  }
+  .code-dots { display: inline-flex; gap: 5px; }
+  .code-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .code-dots i:nth-child(1) { background: #f87171; }
+  .code-dots i:nth-child(2) { background: #fbbf24; }
+  .code-dots i:nth-child(3) { background: #34d399; }
+  .code-file {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-left: 4px;
+    overflow-wrap: anywhere;
+  }
+  .code-body {
+    margin: 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  .code-body code {
+    font: inherit;
+    background: none;
+    color: inherit;
+    padding: 0;
+    border-radius: 0;
+  }
+  .tok-com { color: #94a3b8; font-style: italic; }
+  .tok-str { color: #86efac; }
+  .tok-kw { color: #7dd3fc; }
+  .tok-num { color: #fcd34d; }
+
+  /* Kotak alasan memakai kode */
+  .why {
+    margin: 10px 0 4px;
+    padding: 10px 12px;
+    background: #fff8e6;
+    border: 1px solid #f5d78e;
+    border-left: 5px solid #d99a00;
+    border-radius: 10px;
+  }
+  .why strong { color: #8a5a00; display: block; margin-bottom: 4px; }
+  .why p { margin: 4px 0; font-size: 14px; }
+  .why ul { margin: 4px 0; padding-left: 20px; font-size: 14px; }
+
   /* Tabel */
   .table-wrap { width: 100%; overflow: hidden; }
   table {
@@ -382,6 +448,11 @@
     .tab-panel ol li { background: #fff; break-inside: avoid; }
     details.jelasin { break-inside: avoid; }
     details.jelasin summary::before { content: "Cara jelasinnya: "; }
+    .code-shot { break-inside: avoid; page-break-inside: avoid; break-after: avoid; page-break-after: avoid; box-shadow: none; }
+    .code-body { font-size: 8.8pt; line-height: 1.45; overflow: visible; padding: 8pt 10pt; }
+    .why { break-inside: avoid; page-break-inside: avoid; }
+    .why p, .why ul { font-size: 9.5pt; }
+    table { break-inside: avoid; page-break-inside: avoid; }
     .diagram { max-width: 100%; width: 100%; height: auto; break-inside: avoid; }
     #usecase { break-inside: avoid; page-break-inside: avoid; }
     h2 { break-after: avoid; }
@@ -429,6 +500,22 @@
     <p>Anda (atau browser, web, dan Postman) mengirim permintaan. Meja informasi menjawab dengan data berupa JSON.</p>
     <p>Semua data buku dan siswa disimpan di Supabase. Teknisnya, Supabase memakai PostgreSQL.</p>
     <p>Backend memakai Node.js dan Express. Kodenya memakai Sequelize agar bisa berbicara dengan database.</p>
+
+    <div class="code-shot">
+      <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/utils/response.js</span></div>
+      <pre class="code-body"><code>function success(res, data = null, message = 'Berhasil', statusCode = 200) {
+  return res.status(statusCode).json({
+    success: true,
+    message,
+    data,
+  });
+}</code></pre>
+    </div>
+    <div class="why">
+      <strong>Kenapa pakai ini?</strong>
+      <p>Semua jawaban API dibuat seragam: ada <code>success</code>, <code>message</code>, dan <code>data</code>. Jadi web, Postman, atau aplikasi lain mudah membaca jawabannya. Kode status juga bisa diatur, misalnya 201 saat data baru berhasil dibuat.</p>
+    </div>
+
     <details class="jelasin">
       <summary>Cara jelasinnya</summary>
       <p>SIPUS API itu seperti meja informasi perpustakaan. Anda kirim permintaan, lalu API kasih jawaban JSON.</p>
@@ -456,6 +543,33 @@
       <li>Sistem mengecek login dan role dulu, baru lanjut.</li>
       <li><code>Controller</code> menjalankan logika. <code>Model</code> mengurus data.</li>
     </ul>
+
+    <div class="code-shot">
+      <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/app.js</span></div>
+      <pre class="code-body"><code>// Header keamanan dasar (melindungi dari beberapa serangan umum)
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
+// Izin akses dari aplikasi lain
+app.use(cors(corsOptions));
+
+// Body parser
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+
+// Pembatas jumlah request
+app.use(generalLimiter);</code></pre>
+    </div>
+    <div class="why">
+      <strong>Kenapa pakai ini?</strong>
+      <ul>
+        <li><code>helmet</code> memasang header keamanan supaya API tidak mudah diserang.</li>
+        <li><code>cors</code> mengatur dari alamat mana API boleh dipanggil.</li>
+        <li><code>express.json</code> membaca data yang dikirim dalam bentuk JSON.</li>
+        <li><code>generalLimiter</code> membatasi jumlah permintaan supaya server tidak dibanjiri.</li>
+      </ul>
+      <p>Semuanya dipasang di <code>app.js</code>, jadi berlaku untuk semua endpoint. Urutannya penting: keamanan dulu, baru membaca data, baru membatasi permintaan.</p>
+    </div>
+
     <details class="jelasin">
       <summary>Cara jelasinnya</summary>
       <p>Permintaan masuk lewat depan, dicek dulu, lalu diteruskan ke bagian dalam.</p>
@@ -480,6 +594,35 @@
       <tr><td>petugas</td><td>Kelola buku, penulis, kategori, dan memproses pinjaman siswa.</td></tr>
       <tr><td>admin</td><td>Semua hak petugas, plus kelola akun dan hapus data.</td></tr>
     </table>
+
+    <div class="code-shot">
+      <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/controllers/auth.controller.js</span></div>
+      <pre class="code-body"><code>const user = await User.scope('withPassword').findOne({ where: { email } });
+if (!user) {
+  throw new AppError('Email atau password salah', 401);
+}
+
+const isMatch = await user.comparePassword(password);
+if (!isMatch) {
+  throw new AppError('Email atau password salah', 401);
+}
+
+const payload = { id: user.id, role: user.role };
+const accessToken = signAccessToken(payload);
+const refreshToken = signRefreshToken(payload);
+
+await user.update({ refresh_token: refreshToken, last_login_at: new Date() });</code></pre>
+    </div>
+    <div class="why">
+      <strong>Kenapa pakai ini?</strong>
+      <ul>
+        <li>Password tidak disimpan sebagai teks biasa. <code>comparePassword</code> mencocokkan password memakai bcrypt.</li>
+        <li>Pesan error untuk email salah dan password salah dibuat sama. Tujuannya agar orang lain tidak bisa menebak email mana yang terdaftar.</li>
+        <li>Access token berumur pendek (15 menit). Refresh token berumur 7 hari dan disimpan di database, jadi bisa dicabut saat logout atau diganti saat <em>rotation</em>.</li>
+        <li>Role ikut dimasukkan ke token, lalu dipakai oleh middleware <code>authorizeRole</code> untuk membatasi akses.</li>
+      </ul>
+    </div>
+
     <details class="jelasin">
       <summary>Cara jelasinnya</summary>
       <p>Access token itu tiket masuk, berlaku 15 menit. Kalau habis, refresh token yang memperbaruinya.</p>
@@ -510,6 +653,38 @@
       <tr><td>429</td><td>Terlalu banyak permintaan, pelan-pelan saja.</td></tr>
     </table>
     <p class="small">Format pesan error: <code>{ success: false, message, details? }</code>. Pesannya dibuat ramah pengguna.</p>
+
+    <div class="code-shot">
+      <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/middlewares/errorHandler.js</span></div>
+      <pre class="code-body"><code>function errorHandler(err, req, res, next) {
+  let statusCode = err.statusCode || 500;
+  let message = err.message || 'Terjadi kesalahan pada server';
+  let details = err.details || null;
+
+  // --- Error validasi Sequelize ---
+  if (err.name === 'SequelizeValidationError') {
+    statusCode = 422;
+    message = 'Data yang dikirim tidak valid';
+    details = err.errors.map((e) => ({ field: e.path, message: e.message }));
+  }
+
+  // --- Error keunikan data (duplikat) ---
+  if (err.name === 'SequelizeUniqueConstraintError') {
+    statusCode = 409;
+    message = 'Data sudah ada, tidak boleh duplikat';
+    details = err.errors.map((e) => ({ field: e.path, message: e.message }));
+  }</code></pre>
+    </div>
+    <div class="why">
+      <strong>Kenapa pakai ini?</strong>
+      <ul>
+        <li>Semua error dikumpulkan di satu tempat. Controller cukup menulis <code>throw new AppError('...', 404)</code>.</li>
+        <li>Kode status dan bentuk pesan jadi konsisten di semua endpoint.</li>
+        <li>Error dari Sequelize diterjemahkan ke bahasa yang mudah dipahami: data tidak valid jadi 422, data duplikat jadi 409.</li>
+        <li><code>details</code> memberi tahu kolom mana yang salah, jadi pengguna bisa memperbaiki isiannya.</li>
+      </ul>
+    </div>
+
     <details class="jelasin">
       <summary>Cara jelasinnya</summary>
       <p>Validator menjaga agar data tetap rapi. Kalau aturan dilanggar, API kirim kode error.</p>
@@ -537,6 +712,33 @@
       <tr><td>PEMINJAMAN</td><td>menghasilkan</td><td>DENDA</td><td>1 : 1</td></tr>
       <tr><td>BUKU</td><td>diulas pada</td><td>ULASAN</td><td>1 : N</td></tr>
     </table>
+
+    <div class="code-shot">
+      <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/models/index.js</span></div>
+      <pre class="code-body"><code>// Penulis &amp; kategori memiliki banyak buku
+Author.hasMany(Book, { foreignKey: 'author_id', as: 'books' });
+Book.belongsTo(Author, { foreignKey: 'author_id', as: 'author' });
+
+Category.hasMany(Book, { foreignKey: 'category_id', as: 'books' });
+Book.belongsTo(Category, { foreignKey: 'category_id', as: 'category' });
+
+// Peminjaman: buku &amp; siswa
+Book.hasMany(Loan, { foreignKey: 'book_id', as: 'loans' });
+Loan.belongsTo(Book, { foreignKey: 'book_id', as: 'book' });
+
+User.hasMany(Loan, { foreignKey: 'user_id', as: 'loans' });
+Loan.belongsTo(User, { foreignKey: 'user_id', as: 'member' });</code></pre>
+    </div>
+    <div class="why">
+      <strong>Kenapa pakai ini?</strong>
+      <ul>
+        <li>ERD konseptual tidak menampilkan FK, tapi di kode hubungan antar tabel diwujudkan lewat <code>hasMany</code> dan <code>belongsTo</code>.</li>
+        <li><code>foreignKey</code> adalah kolom penghubung di database, misalnya <code>author_id</code> di tabel buku.</li>
+        <li><code>as</code> adalah nama relasi saat data digabung dengan <code>include</code>, misalnya <code>book</code> atau <code>member</code>.</li>
+        <li>Semua relasi ditulis di satu file supaya model saling mengenal dan tidak ada relasi yang terlewat.</li>
+      </ul>
+    </div>
+
     <details class="jelasin">
       <summary>Cara jelasinnya</summary>
       <p>ERD ini peta data. Kotak itu benda, oval itu cirinya, belah ketupat itu hubungannya.</p>
@@ -561,6 +763,32 @@
       <tr><td>extend</td><td>Denda otomatis → kembalikan buku.</td><td>Kalau terlewat jatuh tempo.</td></tr>
       <tr><td>extend</td><td>Cari dan filter → lihat katalog.</td><td>Kalau pengguna ingin mencari.</td></tr>
     </table>
+
+    <div class="code-shot">
+      <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/routes/loan.routes.js</span></div>
+      <pre class="code-body"><code>// Siswa boleh meminjam sendiri, petugas boleh meminjamkan untuk siswa
+router.post('/', verifyToken, createLoanRules, validate, createLoan);
+
+router.get('/', verifyToken, getLoans);
+router.get('/:id', verifyToken, idParam, validate, getLoanById);
+
+// Pengembalian boleh dilakukan siswa (miliknya) atau petugas
+router.put('/:id/return', verifyToken, idParam, validate, returnLoan);
+
+// Perubahan administratif hanya admin &amp; petugas
+router.put('/:id', verifyToken, authorizeRole('admin', 'petugas'), idParam, updateLoanRules, validate, updateLoan);
+router.delete('/:id', verifyToken, authorizeRole('admin'), idParam, validate, deleteLoan);</code></pre>
+    </div>
+    <div class="why">
+      <strong>Kenapa pakai ini?</strong>
+      <ul>
+        <li>Setiap baris route mewakili kegiatan pada use case, misalnya <em>Pinjam Buku</em> atau <em>Kembalikan Buku</em>.</li>
+        <li><code>verifyToken</code> mewujudkan <code>&lt;&lt;include&gt;&gt;</code> Login: siapa pun yang mengakses harus sudah login dulu.</li>
+        <li><code>authorizeRole('admin', 'petugas')</code> membatasi kegiatan hanya untuk aktor tertentu, sesuai gambar use case.</li>
+        <li>Middleware dijalankan berurutan dari kiri ke kanan: cek token → cek role → validasi isian → baru controller.</li>
+      </ul>
+    </div>
+
     <details class="jelasin">
       <summary>Cara jelasinnya</summary>
       <p>Use case menunjukkan kegiatan dan siapa yang melakukannya.</p>
@@ -588,6 +816,39 @@
         <li>Saat semua aman, transaksi dibuat dan stok buku berkurang satu.</li>
         <li>Tanggal kembali dijadikan tanggal pinjam ditambah 7 hari.</li>
       </ol>
+
+      <div class="code-shot">
+        <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/controllers/loan.controller.js</span></div>
+        <pre class="code-body"><code>// Cek batas jumlah pinjaman aktif
+const activeLoans = await Loan.count({
+  where: { user_id: memberId, status: ['borrowed', 'overdue'] },
+  transaction,
+});
+if (activeLoans >= MAX_ACTIVE_LOANS) {
+  throw new AppError(
+    `Siswa sudah meminjam ${activeLoans} buku. Maksimal ${MAX_ACTIVE_LOANS} buku sekaligus.`,
+    409
+  );
+}
+
+// Cek tunggakan denda yang belum dibayar
+const unpaidFine = await Fine.findOne({
+  where: { user_id: memberId, status: ['unpaid', 'partial'] },
+  transaction,
+});
+if (unpaidFine) {
+  throw new AppError('Masih ada denda yang belum dibayar. Selesaikan dulu sebelum meminjam.', 403);
+}</code></pre>
+      </div>
+      <div class="why">
+        <strong>Kenapa pakai ini?</strong>
+        <ul>
+          <li>Aturan dicek di server, bukan cuma di tampilan. Jadi tetap aman walaupun ada orang yang memanggil API langsung lewat Postman.</li>
+          <li>Seluruh proses pinjam dibungkus <code>sequelize.transaction()</code> dan baris buku dikunci dengan <code>lock: transaction.LOCK.UPDATE</code>.</li>
+          <li>Tujuannya supaya dua siswa tidak bisa meminjam salinan terakhir bersamaan sampai stok jadi minus.</li>
+          <li>Stok baru dikurangi setelah data peminjaman berhasil dibuat. Kalau gagal di tengah jalan, semuanya dibatalkan (<code>rollback</code>).</li>
+        </ul>
+      </div>
     </div>
 
     <div class="tab-panel" role="tabpanel" id="tab-kembali" aria-labelledby="tabbtn-kembali" hidden>
@@ -597,6 +858,40 @@
         <li>Sistem mencatat tanggal kembali dan menambah stok buku.</li>
         <li>Jika lewat jatuh tempo, sistem membuat denda otomatis.</li>
       </ol>
+
+      <div class="code-shot">
+        <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/controllers/loan.controller.js</span></div>
+        <pre class="code-body"><code>// Kembalikan stok
+await Book.increment('stock_available', { by: 1, where: { id: loan.book_id }, transaction });
+
+// Buat denda bila terlambat
+let fine = null;
+if (daysLate > 0) {
+  const amount = daysLate * Loan.FINE_PER_DAY;
+  fine = await Fine.create(
+    {
+      loan_id: loan.id,
+      user_id: loan.user_id,
+      days_late: daysLate,
+      amount,
+      paid_amount: 0,
+      status: 'unpaid',
+    },
+    { transaction }
+  );
+}
+
+await transaction.commit();</code></pre>
+      </div>
+      <div class="why">
+        <strong>Kenapa pakai ini?</strong>
+        <ul>
+          <li>Status pinjaman, stok buku, dan denda diubah dalam satu transaksi. Kalau salah satu gagal, semua dibatalkan.</li>
+          <li><code>daysLate</code> dihitung dari selisih tanggal jatuh tempo dan tanggal kembali. Kalau 0 atau kurang, tidak ada denda.</li>
+          <li>Nominal denda memakai konstanta <code>Loan.FINE_PER_DAY</code> (Rp1.000). Kalau tarif berubah, cukup ubah di satu tempat.</li>
+          <li>Stok ditambah lagi saat buku kembali, sehingga salinan yang sama bisa dipinjam siswa lain.</li>
+        </ul>
+      </div>
     </div>
 
     <div class="tab-panel" role="tabpanel" id="tab-denda" aria-labelledby="tabbtn-denda" hidden>
@@ -607,6 +902,37 @@
         <li>Bisa dibayar sebagian atau lunas. Statusnya berubah jadi <code>partial</code> atau <code>paid</code>.</li>
         <li>Selama denda belum lunas, siswa tidak boleh pinjam buku baru.</li>
       </ol>
+
+      <div class="code-shot">
+        <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/controllers/fine.controller.js</span></div>
+        <pre class="code-body"><code>const remaining = fine.remainingAmount;
+if (payAmount > remaining) {
+  throw new AppError(`Jumlah pembayaran melebihi sisa denda (Rp${remaining})`, 422);
+}
+
+const newPaid = fine.paid_amount + payAmount;
+const isPaidOff = newPaid >= fine.amount;
+
+await fine.update(
+  {
+    paid_amount: newPaid,
+    status: isPaidOff ? 'paid' : 'partial',
+    paid_at: isPaidOff ? new Date() : fine.paid_at,
+  },
+  { transaction }
+);
+
+await transaction.commit();</code></pre>
+      </div>
+      <div class="why">
+        <strong>Kenapa pakai ini?</strong>
+        <ul>
+          <li>Denda bisa dibayar sebagian. Statusnya otomatis menjadi <code>partial</code> atau <code>paid</code>.</li>
+          <li>Jumlah bayar dicek dulu supaya tidak melebihi sisa denda. Kesalahan ini dijawab dengan kode 422.</li>
+          <li>Proses bayar memakai transaksi dan mengunci baris denda, jadi dua pembayaran bersamaan tidak membuat nominal tercatat dobel.</li>
+          <li><code>paid_at</code> hanya diisi saat denda benar-benar lunas.</li>
+        </ul>
+      </div>
     </div>
 
     <div class="tab-panel" role="tabpanel" id="tab-antrean" aria-labelledby="tabbtn-antrean" hidden>
@@ -616,6 +942,35 @@
         <li>Antrean berlaku 2 hari saat buku sudah tersedia.</li>
         <li>Petugas mengubah status menjadi <code>ready</code> saat buku tersedia.</li>
       </ol>
+
+      <div class="code-shot">
+        <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/controllers/reservation.controller.js</span></div>
+        <pre class="code-body"><code>const waitingCount = await Reservation.count({
+  where: { book_id, status: 'waiting' },
+  transaction,
+});
+
+const reservation = await Reservation.create(
+  {
+    user_id: memberId,
+    book_id,
+    queue_number: waitingCount + 1,
+    status: 'waiting',
+  },
+  { transaction }
+);
+
+await transaction.commit();</code></pre>
+      </div>
+      <div class="why">
+        <strong>Kenapa pakai ini?</strong>
+        <ul>
+          <li>Antrean hanya dibuat saat stok habis. Kalau stok masih ada, siswa diarahkan langsung meminjam.</li>
+          <li>Nomor antrean dihitung dari jumlah antrean yang masih menunggu untuk buku itu, lalu ditambah satu.</li>
+          <li>Dicek juga apakah siswa sudah punya antrean aktif untuk buku yang sama, supaya tidak dobel.</li>
+          <li>Prosesnya memakai transaksi agar dua siswa yang mendaftar bersamaan tidak mendapat nomor yang sama.</li>
+        </ul>
+      </div>
     </div>
 
     <div class="tab-panel" role="tabpanel" id="tab-ulasan" aria-labelledby="tabbtn-ulasan" hidden>
@@ -626,6 +981,40 @@
         <li>Siswa memberi rating 1 sampai 5, lalu menulis komentar.</li>
         <li>Simpan lewat <code>POST /api/reviews</code>.</li>
       </ol>
+
+      <div class="code-shot">
+        <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/controllers/review.controller.js</span></div>
+        <pre class="code-body"><code>// Ulasan hanya boleh dari pembaca yang pernah meminjam buku ini
+const hasBorrowed = await Loan.findOne({
+  where: { user_id: req.user.id, book_id },
+});
+if (!hasBorrowed) {
+  throw new AppError('Anda hanya bisa mengulas buku yang pernah Anda pinjam', 403);
+}
+
+const existing = await Review.findOne({ where: { user_id: req.user.id, book_id } });
+if (existing) {
+  throw new AppError('Anda sudah memberi ulasan untuk buku ini', 409);
+}
+
+const review = await Review.create({
+  user_id: req.user.id,
+  book_id,
+  rating,
+  comment: comment || null,
+});
+
+return success(res, review, 'Ulasan berhasil ditambahkan', 201);</code></pre>
+      </div>
+      <div class="why">
+        <strong>Kenapa pakai ini?</strong>
+        <ul>
+          <li>Syarat "pernah meminjam" dicek langsung ke tabel <code>loans</code>, bukan disimpan sebagai tanda di tampilan.</li>
+          <li>Satu siswa hanya boleh satu ulasan untuk setiap buku. Kalau sudah ada, API menjawab dengan kode 409.</li>
+          <li><code>user_id</code> diambil dari token (<code>req.user.id</code>), bukan dari body permintaan. Jadi siswa tidak bisa mengaku sebagai orang lain.</li>
+          <li>Rating sudah dibatasi 1 sampai 5 oleh validator sebelum masuk ke controller.</li>
+        </ul>
+      </div>
     </div>
 
     <details class="jelasin">
@@ -654,6 +1043,36 @@
       </table>
     </div>
     <p class="small">Ada 27 endpoint. Semua detail dan skemanya ada di <code>/api-docs.json</code>.</p>
+
+    <div class="code-shot">
+      <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/routes/book.routes.js</span></div>
+      <pre class="code-body"><code>// Semua pengguna yang login boleh melihat katalog
+router.get('/', verifyToken, getBooks);
+router.get('/:id', verifyToken, idParam, validate, getBookById);
+
+// Hanya admin &amp; petugas yang boleh mengubah data buku
+router.post('/', verifyToken, authorizeRole('admin', 'petugas'), createBookRules, validate, createBook);
+router.put(
+  '/:id',
+  verifyToken,
+  authorizeRole('admin', 'petugas'),
+  idParam,
+  updateBookRules,
+  validate,
+  updateBook
+);
+router.delete('/:id', verifyToken, authorizeRole('admin'), idParam, validate, deleteBook);</code></pre>
+    </div>
+    <div class="why">
+      <strong>Kenapa pakai ini?</strong>
+      <ul>
+        <li>Satu file route mewakili satu fitur. Di dalamnya terlihat CRUDS: <code>get</code>, <code>post</code>, <code>put</code>, <code>delete</code>, dan pencarian lewat query di <code>getBooks</code>.</li>
+        <li>Hak akses dibedakan per aksi: melihat katalog boleh semua yang login, menambah/mengubah hanya petugas dan admin, menghapus hanya admin.</li>
+        <li>Middleware berurutan menjaga alur: <code>verifyToken</code> → <code>authorizeRole</code> → validasi → controller.</li>
+        <li>Dengan dipisah per file, endpoint jadi mudah dicari dan ditambah tanpa mengubah file lain.</li>
+      </ul>
+    </div>
+
     <details class="jelasin">
       <summary>Cara jelasinnya</summary>
       <p>Hampir semua fitur bisa ditambah, dilihat, diubah, dihapus, dan dicari.</p>
@@ -684,6 +1103,31 @@
       <li>Coba lihat katalog, lalu coba pinjam buku.</li>
     </ol>
     <p class="small">Di Swagger: klik <strong>Authorize</strong>, masukkan access token dari login, lalu klik <strong>Try it out</strong>.</p>
+
+    <div class="code-shot">
+      <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/config/database.js</span></div>
+      <pre class="code-body"><code>const sequelize = new Sequelize(
+  process.env.DB_NAME,
+  process.env.DB_USER,
+  process.env.DB_PASSWORD,
+  {
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT) || 5432,
+    dialect: 'postgres',
+    dialectModule: pg,
+  }
+);</code></pre>
+    </div>
+    <div class="why">
+      <strong>Kenapa pakai ini?</strong>
+      <ul>
+        <li>Nama database, user, password, dan host diambil dari <em>environment variable</em> di Vercel. Jadi kredensial tidak tertulis di kode dan tidak masuk ke GitHub.</li>
+        <li><code>dialectModule: pg</code> ditulis langsung supaya paket <code>pg</code> ikut terbawa saat dijalankan sebagai serverless function di Vercel.</li>
+        <li>Di <code>api/index.js</code>, Express diekspor sebagai handler, bukan dijalankan dengan <code>app.listen()</code>, karena Vercel yang memanggil fungsi untuk setiap permintaan.</li>
+        <li>Di <code>vercel.json</code>, alamat <code>/web</code>, <code>/api-docs</code>, dan <code>/api</code> diarahkan ke fungsi tersebut.</li>
+      </ul>
+    </div>
+
     <details class="jelasin">
       <summary>Cara jelasinnya</summary>
       <p>API online di Vercel, datanya di Supabase. Tampilan web ada di /web.</p>
@@ -791,6 +1235,26 @@
 <script>
 (function () {
   'use strict';
+
+  /* Sorot sintaks cuplikan kode (dibungkus span berwarna) */
+  document.querySelectorAll('.code-body code').forEach(function (codeEl) {
+    var src = codeEl.textContent.trim();
+    var esc = function (s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+    var pattern = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:[^`\\]|\\.)*`|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|\b(const|let|var|function|async|await|return|if|else|throw|new|class|extends|try|catch|finally|for|of|in|require|module|exports|true|false|null|undefined|this|typeof|instanceof)\b|\b(\d+)\b/g;
+    var out = '';
+    var last = 0;
+    var m;
+    while ((m = pattern.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? 'tok-com' : m[2] ? 'tok-str' : m[3] ? 'tok-kw' : 'tok-num';
+      out += '<span class="' + cls + '">' + esc(m[0]) + '</span>';
+      last = pattern.lastIndex;
+    }
+    out += esc(src.slice(last));
+    codeEl.innerHTML = out;
+  });
 
   /* Navigasi: tandai bagian yang sedang dibaca */
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.navlinks a'));

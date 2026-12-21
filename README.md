@@ -492,7 +492,7 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 | 6 | Minggu ke-6 | Pengujian otomatis seluruh alur, perbaikan bug, dan pengecekan jalur deploy | Selesai |
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 60 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 61 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -556,6 +556,7 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 60 commit), tidak di-push
 | 58 | `docs: membetulkan jumlah commit di README` | Sinkronisasi dokumentasi |
 | 59 | `docs: memperbesar resolusi gambar ERD` | ERD lebih tajam |
 | 60 | `docs: menyederhanakan bahasa dan membuat rangkuman interaktif` | Rangkuman interaktif |
+| 61 | `docs: menambahkan cuplikan kode di setiap alur` | Penjelasan kode |
 
 ---
 
