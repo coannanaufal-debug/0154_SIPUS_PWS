@@ -5,6 +5,19 @@ const LOAN_DAYS = 7;
 const FINE_PER_DAY = 1000;
 
 /**
+ * Nomor hari dari sebuah tanggal (tanpa jam) supaya perbandingan tanggal
+ * tidak terpengaruh jam server. Contoh: '2026-12-22' dan 22 Des 2026 dianggap sama.
+ */
+function dayNumber(value) {
+  if (typeof value === 'string') {
+    const [tahun, bulan, tanggal] = value.slice(0, 10).split('-').map(Number);
+    return Date.UTC(tahun, bulan - 1, tanggal) / 86400000;
+  }
+  const date = new Date(value);
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
+}
+
+/**
  * Model Loan (transaksi peminjaman buku).
  * Satu baris = satu kali pinjam. Status berubah saat buku dikembalikan.
  */
@@ -12,14 +25,13 @@ class Loan extends Model {
   /** Apakah peminjaman sudah melewati tanggal jatuh tempo? */
   get isOverdue() {
     if (this.status === 'returned') return false;
-    return new Date() > new Date(this.due_date);
+    return dayNumber(new Date()) > dayNumber(this.due_date);
   }
 
   /** Jumlah hari keterlambatan (0 kalau belum lewat) */
   get overdueDays() {
-    if (!this.isOverdue) return 0;
-    const diff = new Date() - new Date(this.due_date);
-    return Math.ceil(diff / (1000 * 60 * 60 * 24));
+    const diff = dayNumber(new Date()) - dayNumber(this.due_date);
+    return diff > 0 ? diff : 0;
   }
 }
 
