@@ -290,6 +290,33 @@
   .caption { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
   .hint { font-size: 12px; color: var(--muted); }
 
+  /* Tampilan SIPUS Bot */
+  .bot-gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(160px, .85fr);
+    gap: 14px;
+    align-items: start;
+    margin: 12px 0 8px;
+  }
+  .bot-shot { margin: 0; }
+  .bot-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    cursor: zoom-in;
+  }
+  .bot-shot--mobile img { max-width: 210px; margin: 0 auto; }
+  .bot-shot figcaption {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    text-align: center;
+  }
+  .bot-anim { margin-top: 6px; }
+
   /* Tab */
   .tab-list {
     display: flex;
@@ -421,6 +448,8 @@
     th, td { padding: 6px; }
     .topnav .brand { display: none; }
     .navlinks a { font-size: 12px; padding: 5px 8px; }
+    .bot-gallery { grid-template-columns: 1fr; }
+    .bot-shot--mobile img { max-width: 220px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -454,6 +483,9 @@
     .why p, .why ul { font-size: 9.5pt; }
     table { break-inside: avoid; page-break-inside: avoid; }
     .diagram { max-width: 100%; width: 100%; height: auto; break-inside: avoid; }
+    .bot-gallery { break-inside: avoid; page-break-inside: avoid; gap: 12px; }
+    .bot-shot { break-inside: avoid; page-break-inside: avoid; }
+    .bot-shot--mobile img { max-width: 150px; }
     #usecase { break-inside: avoid; page-break-inside: avoid; }
     h2 { break-after: avoid; }
     a { color: inherit; text-decoration: none; }
@@ -1079,6 +1111,25 @@ router.delete('/:id', verifyToken, authorizeRole('admin'), idParam, validate, de
       <p>Hampir semua fitur bisa ditambah, dilihat, diubah, dihapus, dan dicari.</p>
       <p>Ada delapan fitur: buku, penulis, kategori, pinjaman, denda, antrean, ulasan, dan pengguna. Ditambah SIPUS Bot untuk tanya jawab lewat <code>POST /api/chat</code>.</p>
     </details>
+
+    <h3 id="tampilan-bot">Tampilan SIPUS Bot</h3>
+    <p>Di halaman <code>/web</code>, SIPUS Bot punya maskot robot kecil yang sedang memeluk buku terbuka. Maskot digambar sebagai SVG vektor (tanpa file gambar tambahan) dengan warna yang sama seperti tampilan SIPUS. Maskot muncul di tiga tempat: header halaman chat, avatar setiap balasan bot, dan ikon menu SIPUS Bot di sidebar.</p>
+    <div class="bot-gallery">
+      <figure class="bot-shot bot-shot--desktop">
+        <img class="zoomable" src="images/sipus-bot-desktop.png" alt="Tampilan desktop halaman SIPUS Bot dengan maskot di header, avatar balasan, dan ikon sidebar">
+        <figcaption>Desktop: maskot di header, avatar balasan bot, dan ikon sidebar.</figcaption>
+      </figure>
+      <figure class="bot-shot bot-shot--mobile">
+        <img class="zoomable" src="images/sipus-bot-mobile.png" alt="Tampilan mobile 360 px halaman SIPUS Bot">
+        <figcaption>Mobile 360 px: maskot mengecil, tanpa scroll ke samping.</figcaption>
+      </figure>
+    </div>
+    <ul class="bot-anim">
+      <li><strong>Animasi halus:</strong> robot melayang pelan, mata berkedip, lampu antena berdenyut, dan halaman buku bergoyang.</li>
+      <li><strong>Saat menjawab:</strong> maskot bergoyang lebih aktif selama bot menunggu jawaban.</li>
+      <li><strong>Ramah akses:</strong> semua animasi berhenti otomatis bila pengguna memilih <em>prefers-reduced-motion</em> di perangkatnya.</li>
+    </ul>
+    <p class="small">Gambar diambil dari tampilan online <code>sipus-api.vercel.app/web</code>. Klik gambar untuk memperbesar.</p>
   </section>
 
   <!-- 9. DEPLOY & DEMO -->

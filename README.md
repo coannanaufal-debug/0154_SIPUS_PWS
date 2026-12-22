@@ -549,7 +549,7 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 72 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 74 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -625,6 +625,8 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 72 commit), tidak di-push
 | 70 | `docs: memperbarui riwayat commit setelah perbaikan tanggal jatuh tempo` | Pembaruan riwayat commit |
 | 71 | `fix: membuat SIPUS Bot menjawab teks polos tanpa markdown` | Jawaban bot lebih rapi |
 | 72 | `feat: menambahkan maskot robot-buku beranimasi di SIPUS Bot` | Maskot SIPUS Bot |
+| 73 | `docs: menambahkan screenshot tampilan SIPUS Bot` | Screenshot maskot desktop & mobile |
+| 74 | `docs: menambahkan bagian maskot di rangkuman dan PDF` | Bagian maskot di PDF |
 
 ---
 
