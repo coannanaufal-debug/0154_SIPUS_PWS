@@ -1042,7 +1042,8 @@ return success(res, review, 'Ulasan berhasil ditambahkan', 201);</code></pre>
         <tr><td>Pengguna</td><td>/api/users</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
       </table>
     </div>
-    <p class="small">Ada 27 endpoint. Semua detail dan skemanya ada di <code>/api-docs.json</code>.</p>
+    <p class="small">Ada 28 endpoint. Semua detail dan skemanya ada di <code>/api-docs.json</code>.</p>
+    <p><strong>SIPUS Bot</strong> ada di <code>POST /api/chat</code>. Bot ini menjawab pertanyaan stok buku, aturan pinjam, jatuh tempo, denda, dan antrean memakai data asli dari database. Pengguna wajib login, data yang dikirim ke model hanya milik pengguna itu sendiri, dan kunci SnifoxAI disimpan di environment variable server.</p>
 
     <div class="code-shot">
       <div class="code-head"><span class="code-dots"><i></i><i></i><i></i></span><span class="code-file">src/routes/book.routes.js</span></div>
@@ -1076,7 +1077,7 @@ router.delete('/:id', verifyToken, authorizeRole('admin'), idParam, validate, de
     <details class="jelasin">
       <summary>Cara jelasinnya</summary>
       <p>Hampir semua fitur bisa ditambah, dilihat, diubah, dihapus, dan dicari.</p>
-      <p>Ada delapan fitur: buku, penulis, kategori, pinjaman, denda, antrean, ulasan, dan pengguna.</p>
+      <p>Ada delapan fitur: buku, penulis, kategori, pinjaman, denda, antrean, ulasan, dan pengguna. Ditambah SIPUS Bot untuk tanya jawab lewat <code>POST /api/chat</code>.</p>
     </details>
   </section>
 

@@ -2,7 +2,7 @@
 
 REST API untuk sistem perpustakaan sekolah. Dibuat untuk **Final Project mata kuliah Pengembangan Web Service**.
 
-Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambatan, antrean buku, dan ulasan buku — lengkap dengan autentikasi JWT, hak akses berbasis role, dokumentasi Swagger, dan sudah berjalan online di Vercel dengan database Supabase.
+Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambatan, antrean buku, dan ulasan buku — lengkap dengan autentikasi JWT, hak akses berbasis role, dokumentasi Swagger, dan sudah berjalan online di Vercel dengan database Supabase. Tersedia juga **SIPUS Bot**, asisten tanya jawab yang menjawab memakai data perpustakaan asli melalui SnifoxAI.
 
 - **API online:** https://sipus-api.vercel.app
 - **Dokumentasi API:** https://sipus-api.vercel.app/api-docs
@@ -63,6 +63,14 @@ Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambat
 - Satu ulasan per siswa per buku
 - Ringkasan rating: rata-rata dan sebaran bintang
 
+### SIPUS Bot
+- Tanya jawab bahasa Indonesia lewat `POST /api/chat` dan halaman **SIPUS Bot** di `/web`
+- Menjawab stok buku, aturan perpustakaan, serta pinjaman, denda, dan antrean milik pengguna yang sedang login
+- Memakai data asli dari database; data siswa lain tidak pernah dikirim ke model
+- Tenaga AI dari **SnifoxAI Gateway** (kompatibel OpenAI), API key hanya disimpan di environment variable server
+- Wajib login dan dibatasi 15 pertanyaan per 15 menit
+- Riwayat percakapan disimpan di browser (`localStorage`), bukan di database
+
 ### Manajemen Pengguna (Admin)
 - CRUD akun, ubah role, ganti password
 - Soft delete (nonaktifkan akun) agar riwayat tetap utuh
@@ -71,7 +79,7 @@ Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambat
 ### Kualitas & Keamanan
 - Validasi input di seluruh endpoint (`express-validator`)
 - Error handling terpusat dengan kode status yang tepat
-- Helmet (header keamanan), CORS, rate limiting (100 req/15 menit; login 10 percobaan/15 menit)
+- Helmet (header keamanan), CORS, rate limiting (100 req/15 menit; login 10 percobaan/15 menit; SIPUS Bot 15 pertanyaan/15 menit)
 - Password di-hash bcrypt
 - Kredensial di environment variable
 
@@ -90,6 +98,7 @@ Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambat
 | Validasi | express-validator |
 | Keamanan | helmet, cors, express-rate-limit |
 | Dokumentasi | Swagger UI (`swagger-ui-express`) + OpenAPI 3.0 |
+| Chatbot | SnifoxAI Gateway (kompatibel OpenAI) via `fetch` bawaan Node |
 | Deployment | Vercel |
 
 ---
@@ -101,12 +110,12 @@ Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambat
 ├── api/
 │   └── index.js              # Entry point untuk Vercel (serverless)
 ├── docs/
-│   ├── openapi.json          # Spesifikasi OpenAPI 3.0 (27 endpoint)
+│   ├── openapi.json          # Spesifikasi OpenAPI 3.0 (28 endpoint)
 │   ├── erd.md                # Entity Relationship Diagram (Mermaid)
 │   ├── use-case.md           # Use Case Diagram (Mermaid)
 │   └── diagrams/             # Gambar ERD & use case (PNG dan SVG)
 ├── src/
-│   ├── config/               # Koneksi DB, CORS, Swagger
+│   ├── config/               # Koneksi DB, CORS, Swagger, SnifoxAI
 │   ├── controllers/          # Logika setiap fitur
 │   ├── middlewares/          # Auth, role, error, upload, rate limit
 │   ├── models/               # Model Sequelize + relasi
@@ -116,8 +125,10 @@ Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambat
 │   ├── validators/           # Aturan validasi input
 │   ├── app.js                # Konfigurasi Express
 │   └── server.js             # Entry point lokal
+├── public/
+│   └── web/                  # Tampilan web sederhana (termasuk SIPUS Bot)
 ├── tests/
-│   └── e2e.js                # 67 pengujian otomatis seluruh alur
+│   └── e2e.js                # 70 pengujian otomatis seluruh alur
 ├── uploads/                  # File yang diupload
 ├── .env.example
 ├── vercel.json
@@ -163,7 +174,15 @@ JWT_REFRESH_EXPIRES_IN=7d
 
 MAX_FILE_SIZE_MB=2
 CORS_ORIGINS=*
+
+# SIPUS Bot (SnifoxAI Gateway)
+SNIFOXAI_API_KEY=snfx_api_key_anda
+SNIFOXAI_BASE_URL=https://core.snifoxai.com/v1
+SNIFOXAI_MODEL=nama_model_sesuai_plan
+SNIFOXAI_TIMEOUT_MS=8000
 ```
+
+> `SNIFOXAI_API_KEY` hanya untuk server. Jangan pernah menaruhnya di `public/web` atau meng-commit file `.env`.
 
 ### 4. Buat database
 
@@ -191,7 +210,7 @@ npm run dev
 node tests/e2e.js
 ```
 
-Hasil yang diharapkan: `67 lulus, 0 gagal`.
+Hasil yang diharapkan: `70 lulus, 0 gagal`.
 
 | Alamat | Keterangan |
 |---|---|
@@ -302,6 +321,11 @@ Tersedia setelah menjalankan `npm run seed`.
 | DELETE | `/api/users/:id` | Admin |
 | PUT | `/api/users/:id/activate` | Admin |
 
+### SIPUS Bot
+| Method | Endpoint | Akses |
+|---|---|---|
+| POST | `/api/chat` | Login (maks 15 pertanyaan/15 menit) |
+
 ---
 
 ## Contoh Penggunaan
@@ -360,6 +384,30 @@ curl -X POST http://localhost:3000/api/books/1/cover \
   -F "cover=@sampul.jpg"
 ```
 
+### Tanya SIPUS Bot
+
+```bash
+curl -X POST http://localhost:3000/api/chat \
+  -H "Authorization: Bearer <accessToken>" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Stok buku Laskar Pelangi berapa?"}'
+```
+
+Response:
+
+```json
+{
+  "success": true,
+  "message": "SIPUS Bot menjawab",
+  "data": {
+    "reply": "Stok buku Laskar Pelangi tersedia 4 dari 5 di rak NV-01.",
+    "model": "nama-model-snifoxai"
+  }
+}
+```
+
+Field `history` (opsional) bisa diisi maksimal 6 pesan sebelumnya berbentuk `{ "role": "user" | "assistant", "content": "..." }` agar bot ingat konteks percakapan.
+
 ### Format response error
 
 ```json
@@ -385,6 +433,8 @@ curl -X POST http://localhost:3000/api/books/1/cover \
 | Ukuran maksimal cover | 2 MB (jpg, png, webp) |
 | Masa berlaku access token | 15 menit |
 | Masa berlaku refresh token | 7 hari |
+| Pertanyaan SIPUS Bot | Maks 15 per 15 menit, pesan 2–500 karakter |
+| Riwayat SIPUS Bot | 6 pesan terakhir dikirim ke model, disimpan di browser |
 
 Aturan tambahan:
 - Buku yang sedang dipinjam tidak bisa dihapus
@@ -429,7 +479,7 @@ Aplikasi sudah berjalan online:
 
 Frontend sederhana ada di folder `public/` dan disajikan di `/web`. File-nya HTML, CSS, dan JavaScript biasa tanpa build, jadi mudah dijelaskan saat presentasi. Semua data diambil dari endpoint `/api` yang sama dengan Swagger. Login memakai akun demo yang sama.
 
-Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter, detail buku + ulasan, peminjaman, denda, antrean, serta kelola buku, pengguna, penulis, dan kategori sesuai role.
+Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter, detail buku + ulasan, peminjaman, denda, antrean, **SIPUS Bot**, serta kelola buku, pengguna, penulis, dan kategori sesuai role.
 
 > Tampilan web dibuat sebagai nilai tambah untuk demonstrasi. Syarat project akhir adalah backend, dan Swagger tetap menjadi dokumentasi utama.
 
@@ -467,6 +517,10 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
    | `JWT_REFRESH_EXPIRES_IN` | `7d` |
    | `CORS_ORIGINS` | `*` atau alamat web sekolah |
    | `MAX_FILE_SIZE_MB` | `2` |
+   | `SNIFOXAI_API_KEY` | API key `snfx-...` dari dashboard SnifoxAI (rahasia) |
+   | `SNIFOXAI_BASE_URL` | `https://core.snifoxai.com/v1` |
+   | `SNIFOXAI_MODEL` | model yang tersedia di plan key Anda |
+   | `SNIFOXAI_TIMEOUT_MS` | `8000` |
 
    - Deploy
 
@@ -477,6 +531,7 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 - **Folder `uploads/` tidak bisa ditulisi di Vercel.** Kode otomatis memakai folder sementara `/tmp` saat terdeteksi berjalan di Vercel. File di `/tmp` hilang saat function didaur ulang, jadi untuk production sebaiknya pakai Supabase Storage atau Cloudinary.
 - **Gunakan host pooler (port `6543`) untuk Supabase.** Host langsung (`db.xxx.supabase.co`) tidak bisa dihubungi dari Vercel.
 - **Jalankan `npm run seed` dari lokal**, bukan dari Vercel, karena Vercel tidak menyediakan terminal.
+- **Kunci SnifoxAI hanya di environment variable server.** Endpoint `/api/chat` memanggil SnifoxAI dari backend memakai `fetch`, jadi browser tidak pernah melihat API key. Batas waktu panggilan diset 8 detik agar aman di bawah `maxDuration` Vercel (10 detik).
 
 ---
 
@@ -490,9 +545,11 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 | 4 | Minggu ke-4 | Antrean, ulasan & rating, manajemen pengguna, validasi input, keamanan | Selesai |
 | 5 | Minggu ke-5 | Swagger, konfigurasi deploy Vercel, ERD & use case, README | Selesai |
 | 6 | Minggu ke-6 | Pengujian otomatis seluruh alur, perbaikan bug, dan pengecekan jalur deploy | Selesai |
+| 7 | Tambahan | SIPUS Bot (SnifoxAI): endpoint `/api/chat`, tampilan chat di `/web`, OpenAPI, pengujian, dan dokumentasi | Selesai |
+
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 61 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 68 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -557,6 +614,13 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 61 commit), tidak di-push
 | 59 | `docs: memperbesar resolusi gambar ERD` | ERD lebih tajam |
 | 60 | `docs: menyederhanakan bahasa dan membuat rangkuman interaktif` | Rangkuman interaktif |
 | 61 | `docs: menambahkan cuplikan kode di setiap alur` | Penjelasan kode |
+| 62 | `feat: menyiapkan koneksi SnifoxAI dan validasi pesan SIPUS Bot` | Koneksi AI + validasi |
+| 63 | `feat: menambahkan endpoint SIPUS Bot dengan data perpustakaan` | Endpoint `/api/chat` |
+| 64 | `docs: mendokumentasikan endpoint SIPUS Bot di OpenAPI` | Dokumentasi Swagger |
+| 65 | `feat: menambahkan halaman chat SIPUS Bot di tampilan web` | Halaman chat di `/web` |
+| 66 | `chore: mengabaikan aset Swagger saat menjalankan lint` | Konfigurasi lint |
+| 67 | `test: menambahkan pengujian endpoint dan tampilan SIPUS Bot` | Pengujian SIPUS Bot |
+| 68 | `docs: menambahkan dokumentasi SIPUS Bot di README dan rangkuman` | Dokumentasi SIPUS Bot |
 
 ---
 
