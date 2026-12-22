@@ -154,6 +154,10 @@
         </button>
 
         <p class="nav-group__title">Lainnya</p>
+        <button type="button" class="nav-link" data-nav="chat">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2v-10a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"></path><path d="M8 11h8M8 15h5"></path></svg>
+          <span>SIPUS Bot</span>
+        </button>
         <button type="button" class="nav-link" data-nav="dokumentasi">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h6"></path></svg>
           <span>Dokumentasi</span>
@@ -366,6 +370,41 @@
               </div>
               <div id="category-list" class="panel__body"></div>
             </div>
+          </div>
+        </section>
+
+        <!-- SIPUS BOT -->
+        <section id="page-chat" class="page" aria-labelledby="chat-title" hidden>
+          <header class="page-head">
+            <div>
+              <h1 id="chat-title">SIPUS Bot</h1>
+              <p class="page-subtitle">Tanya stok buku, jatuh tempo, denda, atau aturan perpustakaan.</p>
+            </div>
+            <div class="page-head__actions">
+              <button type="button" id="chat-reset" class="btn btn--ghost btn--sm">Hapus riwayat</button>
+            </div>
+          </header>
+
+          <div class="chat card">
+            <div id="chat-log" class="chat-log" aria-live="polite" aria-relevant="additions"></div>
+
+            <form id="chat-form" class="chat-form" novalidate>
+              <label class="sr-only" for="chat-input">Pesan untuk SIPUS Bot</label>
+              <textarea
+                id="chat-input"
+                name="message"
+                rows="1"
+                maxlength="500"
+                placeholder="Contoh: Denda saya berapa?"
+                aria-describedby="chat-hint"
+                required
+              ></textarea>
+              <button type="submit" id="chat-send" class="btn btn--primary">Kirim</button>
+            </form>
+            <p id="chat-hint" class="chat-hint">
+              Tekan Enter untuk mengirim, Shift+Enter untuk baris baru. SIPUS Bot bisa salah —
+              cek halaman Katalog, Peminjaman, atau Denda untuk data resmi.
+            </p>
           </div>
         </section>
 

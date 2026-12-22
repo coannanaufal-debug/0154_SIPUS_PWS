@@ -42,6 +42,11 @@ const state = {
   booksById: {},
   docFilled: false,
   searchTimer: null,
+  chat: {
+    messages: [],
+    busy: false,
+    loaded: false,
+  },
 };
 
 /* ===== Pembantu umum ===== */
@@ -532,7 +537,7 @@ function setSidebar(open) {
 function navigate(page) {
   const halaman = [
     'dashboard', 'katalog', 'peminjaman', 'denda', 'antrean',
-    'kelola-buku', 'kelola-pengguna', 'kelola-penulis', 'dokumentasi',
+    'kelola-buku', 'kelola-pengguna', 'kelola-penulis', 'chat', 'dokumentasi',
   ];
   const target = halaman.includes(page) ? page : 'dashboard';
   state.page = target;
@@ -554,6 +559,7 @@ function navigate(page) {
     'kelola-buku': loadKelolaBuku,
     'kelola-pengguna': loadKelolaPengguna,
     'kelola-penulis': () => Promise.all([loadKelolaPenulis(), loadKelolaKategori()]),
+    chat: loadChat,
     dokumentasi: loadDokumentasi,
   };
   const loader = loaders[target];
@@ -1610,6 +1616,203 @@ function openCategoryModal(category) {
   });
 }
 
+/* ===== SIPUS Bot ===== */
+
+const CHAT_KEY = 'sipus.chatHistory';
+const CHAT_MAX_STORED = 40;
+const CHAT_HISTORY_SENT = 6;
+const CHAT_SUGGESTIONS = [
+  'Stok buku Laskar Pelangi berapa?',
+  'Kapan jatuh tempo pinjaman saya?',
+  'Denda saya berapa?',
+  'Bagaimana aturan meminjam buku?',
+];
+
+function loadChatMessages() {
+  try {
+    const raw = localStorage.getItem(CHAT_KEY);
+    const data = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(data)) return [];
+    return data
+      .filter((item) => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
+      .slice(-CHAT_MAX_STORED);
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveChatMessages() {
+  try {
+    localStorage.setItem(CHAT_KEY, JSON.stringify(state.chat.messages.slice(-CHAT_MAX_STORED)));
+  } catch (_) {
+    // Penyimpanan penuh atau diblokir: riwayat tetap ada di memori selama halaman terbuka.
+  }
+}
+
+function clearStoredChat() {
+  state.chat.messages = [];
+  state.chat.loaded = false;
+  try {
+    localStorage.removeItem(CHAT_KEY);
+  } catch (_) {
+    // Abaikan bila localStorage tidak tersedia.
+  }
+}
+
+function scrollChatToBottom() {
+  const log = $('#chat-log');
+  if (log) log.scrollTop = log.scrollHeight;
+}
+
+function chatBubble(role, text) {
+  const bubble = el('div', { class: 'chat-msg chat-msg--' + (role === 'user' ? 'user' : 'bot') });
+  bubble.appendChild(el('span', { class: 'chat-msg__label' }, role === 'user' ? 'Anda' : 'SIPUS Bot'));
+  bubble.appendChild(el('div', { class: 'chat-msg__text' }, text));
+  return bubble;
+}
+
+function renderChatLog() {
+  const log = $('#chat-log');
+  if (!log) return;
+  clear(log);
+
+  if (!state.chat.messages.length) {
+    const welcome = el('div', { class: 'chat-msg chat-msg--bot' });
+    welcome.appendChild(el('span', { class: 'chat-msg__label' }, 'SIPUS Bot'));
+    welcome.appendChild(el('div', {
+      class: 'chat-msg__text',
+    }, 'Halo! Saya SIPUS Bot, asisten perpustakaan SIPUS. Saya bisa bantu cek stok buku, jatuh tempo pinjaman, denda, antrean, dan aturan perpustakaan.'));
+    const chips = el('div', { class: 'chat-suggestions' });
+    CHAT_SUGGESTIONS.forEach((question) => {
+      chips.appendChild(el('button', {
+        type: 'button',
+        class: 'chat-suggestion',
+        'data-chat-suggestion': question,
+      }, question));
+    });
+    welcome.appendChild(chips);
+    log.appendChild(welcome);
+  } else {
+    state.chat.messages.forEach((item) => log.appendChild(chatBubble(item.role, item.content)));
+  }
+  scrollChatToBottom();
+}
+
+function loadChat() {
+  if (!$('#chat-log')) return;
+  if (!state.chat.loaded) {
+    state.chat.messages = loadChatMessages();
+    state.chat.loaded = true;
+  }
+  renderChatLog();
+}
+
+function showChatTyping() {
+  const log = $('#chat-log');
+  if (!log) return null;
+  const bubble = el('div', { class: 'chat-msg chat-msg--bot', 'data-typing': '1' });
+  bubble.appendChild(el('span', { class: 'chat-msg__label' }, 'SIPUS Bot'));
+  const dots = el('span', { class: 'chat-typing', 'aria-label': 'SIPUS Bot sedang mengetik' });
+  dots.appendChild(el('i'));
+  dots.appendChild(el('i'));
+  dots.appendChild(el('i'));
+  bubble.appendChild(dots);
+  log.appendChild(bubble);
+  scrollChatToBottom();
+  return bubble;
+}
+
+function setChatBusy(busy) {
+  state.chat.busy = busy;
+  const input = $('#chat-input');
+  const button = $('#chat-send');
+  if (input) input.disabled = busy;
+  if (button) {
+    button.disabled = busy;
+    button.textContent = busy ? 'Menjawab…' : 'Kirim';
+  }
+}
+
+function autoGrowChatInput() {
+  const input = $('#chat-input');
+  if (!input) return;
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+}
+
+async function sendChat(raw) {
+  const text = String(raw || '').trim();
+  if (!text || state.chat.busy) return;
+  if (text.length < 2) {
+    toast('Pesan terlalu pendek', 'error');
+    return;
+  }
+
+  const input = $('#chat-input');
+  if (!state.chat.loaded) {
+    state.chat.messages = loadChatMessages();
+    state.chat.loaded = true;
+  }
+
+  // Hanya 6 pesan terakhir yang dikirim sebagai konteks percakapan.
+  const history = state.chat.messages.slice(-CHAT_HISTORY_SENT).map((item) => ({
+    role: item.role,
+    content: item.content,
+  }));
+  const userEntry = { role: 'user', content: text };
+
+  state.chat.messages.push(userEntry);
+  saveChatMessages();
+  renderChatLog();
+  if (input) {
+    input.value = '';
+    autoGrowChatInput();
+  }
+
+  setChatBusy(true);
+  const typing = showChatTyping();
+
+  try {
+    const response = await api('/chat', { method: 'POST', body: { message: text, history } });
+    const data = dataOf(response) || {};
+    if (typing) typing.remove();
+    state.chat.messages.push({
+      role: 'assistant',
+      content: data.reply || 'Maaf, SIPUS Bot belum bisa menjawab pertanyaan itu.',
+    });
+    saveChatMessages();
+    renderChatLog();
+  } catch (error) {
+    if (typing) typing.remove();
+    // Kembalikan pesan yang gagal supaya pengguna bisa mencoba lagi.
+    state.chat.messages = state.chat.messages.filter((item) => item !== userEntry);
+    saveChatMessages();
+    renderChatLog();
+    if (input && !input.value) {
+      input.value = text;
+      autoGrowChatInput();
+    }
+    showError(error);
+  } finally {
+    setChatBusy(false);
+    const node = $('#chat-input');
+    if (node && state.page === 'chat') node.focus();
+  }
+}
+
+function onChatSubmit(event) {
+  event.preventDefault();
+  const input = $('#chat-input');
+  if (input) sendChat(input.value);
+}
+
+function resetChat() {
+  clearStoredChat();
+  state.chat.loaded = true;
+  renderChatLog();
+  toast('Riwayat SIPUS Bot dihapus', 'info');
+}
+
 /* ===== Dokumentasi ===== */
 
 function loadDokumentasi() {
@@ -1738,6 +1941,7 @@ async function onLogout() {
     // Logout lokal tetap dilakukan meski server menolak/token kedaluwarsa.
   }
   clearSession();
+  clearStoredChat();
   showAuth();
   toast('Anda telah keluar', 'info');
 }
@@ -2059,6 +2263,30 @@ function wireEvents() {
       }
     });
   }
+
+  const chatForm = $('#chat-form');
+  if (chatForm) chatForm.addEventListener('submit', onChatSubmit);
+
+  const chatInput = $('#chat-input');
+  if (chatInput) {
+    chatInput.addEventListener('input', autoGrowChatInput);
+    chatInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendChat(chatInput.value);
+      }
+    });
+  }
+
+  const chatLog = $('#chat-log');
+  if (chatLog) {
+    chatLog.addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-chat-suggestion]');
+      if (chip) sendChat(chip.dataset.chatSuggestion);
+    });
+  }
+
+  onClick('#chat-reset', resetChat);
 }
 
 /* ===== Awal aplikasi ===== */
