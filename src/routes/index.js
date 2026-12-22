@@ -10,6 +10,7 @@ const fineRoutes = require('./fine.routes');
 const reservationRoutes = require('./reservation.routes');
 const reviewRoutes = require('./review.routes');
 const userRoutes = require('./user.routes');
+const chatRoutes = require('./chat.routes');
 
 /** Rute utama: semua endpoint API didaftarkan di sini. */
 router.get('/', (req, res) => {
@@ -28,6 +29,7 @@ router.get('/', (req, res) => {
         reservations: '/api/reservations',
         reviews: '/api/reviews',
         users: '/api/users',
+        chat: '/api/chat',
       },
     },
   });
@@ -42,5 +44,6 @@ router.use('/fines', fineRoutes);
 router.use('/reservations', reservationRoutes);
 router.use('/reviews', reviewRoutes);
 router.use('/users', userRoutes);
+router.use('/chat', chatRoutes);
 
 module.exports = router;
