@@ -2,7 +2,7 @@ const globals = require('globals');
 
 module.exports = [
   {
-    ignores: ['node_modules/**', 'uploads/**', 'coverage/**', '.vercel/**'],
+    ignores: ['node_modules/**', 'uploads/**', 'coverage/**', '.vercel/**', 'public/api-docs/**'],
   },
   {
     files: ['public/**/*.js'],    languageOptions: {
