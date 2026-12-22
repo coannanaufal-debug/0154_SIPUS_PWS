@@ -1664,11 +1664,72 @@ function scrollChatToBottom() {
   if (log) log.scrollTop = log.scrollHeight;
 }
 
+// Maskot SIPUS Bot: robot kecil yang sedang memegang buku terbuka.
+// Ditulis sebagai SVG statis (bukan data pengguna) supaya mudah dianimasikan CSS.
+const MASCOT_SVG = `
+<svg class="mascot" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+  <ellipse class="mascot__shadow" cx="60" cy="112" rx="28" ry="4"></ellipse>
+  <g class="mascot__antenna">
+    <path class="mascot__antenna-stem" d="M60 28V15"></path>
+    <circle class="mascot__antenna-light" cx="60" cy="11" r="6"></circle>
+    <circle class="mascot__antenna-shine" cx="58" cy="9" r="1.8"></circle>
+  </g>
+  <rect class="mascot__ear" x="21" y="44" width="9" height="15" rx="4.5"></rect>
+  <rect class="mascot__ear" x="90" y="44" width="9" height="15" rx="4.5"></rect>
+  <rect class="mascot__head" x="28" y="26" width="64" height="48" rx="18"></rect>
+  <rect class="mascot__glint" x="38" y="30" width="44" height="7" rx="3.5"></rect>
+  <rect class="mascot__face" x="36" y="35" width="48" height="31" rx="12"></rect>
+  <g class="mascot__eye mascot__eye--left">
+    <ellipse class="mascot__pupil" cx="50" cy="48" rx="4.4" ry="5.4"></ellipse>
+    <circle class="mascot__eye-shine" cx="48.4" cy="46" r="1.5"></circle>
+  </g>
+  <g class="mascot__eye mascot__eye--right">
+    <ellipse class="mascot__pupil" cx="70" cy="48" rx="4.4" ry="5.4"></ellipse>
+    <circle class="mascot__eye-shine" cx="68.4" cy="46" r="1.5"></circle>
+  </g>
+  <circle class="mascot__cheek" cx="41.5" cy="57" r="2.5"></circle>
+  <circle class="mascot__cheek" cx="78.5" cy="57" r="2.5"></circle>
+  <path class="mascot__mouth" d="M54 57.5c2.2 3 9.8 3 12 0"></path>
+  <rect class="mascot__neck" x="52" y="70" width="16" height="8" rx="3"></rect>
+  <rect class="mascot__body" x="41" y="73" width="38" height="20" rx="10"></rect>
+  <path class="mascot__arm" d="M40 77c-11 2-16 11-12 19"></path>
+  <path class="mascot__arm" d="M80 77c11 2 16 11 12 19"></path>
+  <g class="mascot__book">
+    <path class="mascot__cover" d="M60 89c-10-6-22-6-34-2v18c12-4 24-4 34 2 10-6 22-6 34-2V87c-12-4-24-4-34 2z"></path>
+    <g class="mascot__page mascot__page--left">
+      <path class="mascot__paper" d="M60 88c-10-5-21-5-30-2v15c9-3 20-3 30 2z"></path>
+      <path class="mascot__page-line" d="M37 91c5-1.8 11-1.8 17 0M37 95c5-1.8 11-1.8 17 0"></path>
+    </g>
+    <g class="mascot__page mascot__page--right">
+      <path class="mascot__paper" d="M60 88c10-5 21-5 30-2v15c-9-3-20-3-30 2z"></path>
+      <path class="mascot__page-line" d="M66 91c6-1.8 12-1.8 17 0M66 95c6-1.8 12-1.8 17 0"></path>
+    </g>
+    <path class="mascot__spine" d="M60 88v15"></path>
+    <path class="mascot__bookmark" d="M82 98v8l2.6-2 2.6 2v-8"></path>
+  </g>
+  <circle class="mascot__hand" cx="28.5" cy="99" r="6.2"></circle>
+  <circle class="mascot__hand" cx="91.5" cy="99" r="6.2"></circle>
+</svg>`;
+
+function chatAvatar() {
+  const avatar = el('span', { class: 'chat-avatar', 'aria-hidden': 'true' });
+  avatar.innerHTML = MASCOT_SVG;
+  return avatar;
+}
+
+function botRow(bubble, extraAttrs) {
+  const row = el('div', Object.assign({ class: 'chat-line chat-line--bot' }, extraAttrs || {}));
+  row.appendChild(chatAvatar());
+  row.appendChild(bubble);
+  return row;
+}
+
 function chatBubble(role, text) {
-  const bubble = el('div', { class: 'chat-msg chat-msg--' + (role === 'user' ? 'user' : 'bot') });
-  bubble.appendChild(el('span', { class: 'chat-msg__label' }, role === 'user' ? 'Anda' : 'SIPUS Bot'));
+  const isUser = role === 'user';
+  const bubble = el('div', { class: 'chat-msg chat-msg--' + (isUser ? 'user' : 'bot') });
+  bubble.appendChild(el('span', { class: 'chat-msg__label' }, isUser ? 'Anda' : 'SIPUS Bot'));
   bubble.appendChild(el('div', { class: 'chat-msg__text' }, text));
-  return bubble;
+  return isUser ? bubble : botRow(bubble);
 }
 
 function renderChatLog() {
@@ -1677,7 +1738,7 @@ function renderChatLog() {
   clear(log);
 
   if (!state.chat.messages.length) {
-    const welcome = el('div', { class: 'chat-msg chat-msg--bot' });
+    const welcome = el('div', { class: 'chat-msg chat-msg--bot chat-msg--welcome' });
     welcome.appendChild(el('span', { class: 'chat-msg__label' }, 'SIPUS Bot'));
     welcome.appendChild(el('div', {
       class: 'chat-msg__text',
@@ -1691,7 +1752,7 @@ function renderChatLog() {
       }, question));
     });
     welcome.appendChild(chips);
-    log.appendChild(welcome);
+    log.appendChild(botRow(welcome));
   } else {
     state.chat.messages.forEach((item) => log.appendChild(chatBubble(item.role, item.content)));
   }
@@ -1710,16 +1771,17 @@ function loadChat() {
 function showChatTyping() {
   const log = $('#chat-log');
   if (!log) return null;
-  const bubble = el('div', { class: 'chat-msg chat-msg--bot', 'data-typing': '1' });
+  const bubble = el('div', { class: 'chat-msg chat-msg--bot' });
   bubble.appendChild(el('span', { class: 'chat-msg__label' }, 'SIPUS Bot'));
   const dots = el('span', { class: 'chat-typing', 'aria-label': 'SIPUS Bot sedang mengetik' });
   dots.appendChild(el('i'));
   dots.appendChild(el('i'));
   dots.appendChild(el('i'));
   bubble.appendChild(dots);
-  log.appendChild(bubble);
+  const row = botRow(bubble, { 'data-typing': '1' });
+  log.appendChild(row);
   scrollChatToBottom();
-  return bubble;
+  return row;
 }
 
 function setChatBusy(busy) {
@@ -2300,6 +2362,8 @@ async function start() {
   wireEvents();
   renderDemoAccounts();
   ensureOverlay();
+  const headerMascot = $('[data-mascot="header"]');
+  if (headerMascot) headerMascot.innerHTML = MASCOT_SVG;
   showAuth();
 
   const cached = localStorage.getItem(KEY.user);

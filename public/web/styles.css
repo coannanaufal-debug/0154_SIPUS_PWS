@@ -625,6 +625,82 @@ code {
 .entity-row__name { min-width: 0; overflow-wrap: anywhere; }
 
 /* ---------- Chat (SIPUS Bot) ---------- */
+.page-head--chat { align-items: center; }
+.chat-head { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+.chat-head__mascot {
+  flex: 0 0 auto;
+  width: 92px;
+  height: 92px;
+  padding: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #ffffff 0%, var(--color-accent-soft) 72%);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Maskot robot-buku. Warna memakai token SIPUS, gerakan dibuat halus. */
+.mascot { display: block; width: 100%; height: 100%; overflow: visible; }
+.chat-head__mascot .mascot { animation: mascot-float 4s ease-in-out infinite; }
+.mascot__shadow { fill: rgba(15, 76, 92, 0.12); }
+.mascot__antenna-stem { fill: none; stroke: var(--color-accent-strong); stroke-width: 4; stroke-linecap: round; }
+.mascot__antenna-light {
+  fill: var(--color-star);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-pulse 2.8s ease-in-out infinite;
+}
+.mascot__antenna-shine { fill: #ffffff; opacity: 0.7; }
+.mascot__ear,
+.mascot__head,
+.mascot__body { fill: var(--color-accent); }
+.mascot__neck { fill: var(--color-accent-strong); }
+.mascot__glint { fill: #ffffff; opacity: 0.13; }
+.mascot__face { fill: var(--color-accent-soft); }
+.mascot__pupil { fill: var(--color-accent-strong); }
+.mascot__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-blink 4.8s infinite;
+}
+.mascot__eye-shine { fill: #ffffff; }
+.mascot__cheek { fill: #e39a72; opacity: 0.7; }
+.mascot__mouth { fill: none; stroke: var(--color-accent-strong); stroke-width: 2.4; stroke-linecap: round; }
+.mascot__arm { fill: none; stroke: var(--color-accent); stroke-width: 7; stroke-linecap: round; }
+.mascot__cover { fill: var(--color-accent-strong); }
+.mascot__paper { fill: var(--color-surface-alt); stroke: var(--color-border-strong); stroke-width: 1.4; stroke-linejoin: round; }
+.mascot__page { transform-box: view-box; }
+.mascot__page--left { transform-origin: 60px 95px; animation: mascot-page-left 4.2s ease-in-out infinite; }
+.mascot__page--right { transform-origin: 60px 95px; animation: mascot-page-right 4.2s ease-in-out infinite; }
+.mascot__page-line { fill: none; stroke: var(--color-border-strong); stroke-width: 1.4; stroke-linecap: round; }
+.mascot__spine { fill: none; stroke: var(--color-border-strong); stroke-width: 1.4; }
+.mascot__bookmark { fill: var(--color-star); }
+.mascot__hand { fill: #1a6f86; }
+
+@keyframes mascot-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(-1deg); }
+}
+@keyframes mascot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.82); }
+}
+@keyframes mascot-blink {
+  0%, 42%, 46%, 100% { transform: scaleY(1); }
+  44% { transform: scaleY(0.12); }
+}
+@keyframes mascot-page-left {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-2.2deg); }
+}
+@keyframes mascot-page-right {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.2deg); }
+}
+@keyframes mascot-think {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(3deg) translateY(-2px); }
+}
+
 .chat { display: flex; flex-direction: column; width: 100%; max-width: 920px; overflow: hidden; }
 .chat-log {
   display: flex;
@@ -636,6 +712,24 @@ code {
   background: var(--color-surface-alt);
   overflow-y: auto;
 }
+.chat-line { display: flex; align-items: flex-end; gap: var(--space-2); max-width: 86%; }
+.chat-line--bot { align-self: flex-start; }
+.chat-line .chat-msg { max-width: 100%; min-width: 0; }
+.chat-avatar {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  overflow: hidden;
+}
+.chat-avatar .mascot { animation: mascot-float 4.6s ease-in-out infinite; }
+.chat-line[data-typing] .mascot { animation: mascot-think 0.9s ease-in-out infinite; }
+.chat-line[data-typing] .mascot__antenna-light { animation-duration: 0.7s; }
 .chat-msg {
   max-width: 82%;
   padding: var(--space-3) var(--space-4);
@@ -909,6 +1003,10 @@ code {
   .book-grid { gap: var(--space-3); }
   .panel__head, .panel__body, .prose { padding: var(--space-4); }
   .prose { padding: var(--space-4); }
+  .chat-head { gap: var(--space-3); }
+  .chat-head__mascot { width: 68px; height: 68px; padding: 4px; }
+  .chat-line { max-width: 94%; }
+  .chat-avatar { width: 28px; height: 28px; padding: 2px; }
   .chat-log { padding: var(--space-4); height: min(60vh, 460px); }
   .chat-msg { max-width: 92%; }
   .chat-form { padding: var(--space-3); }

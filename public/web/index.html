@@ -155,7 +155,7 @@
 
         <p class="nav-group__title">Lainnya</p>
         <button type="button" class="nav-link" data-nav="chat">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2v-10a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"></path><path d="M8 11h8M8 15h5"></path></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6V4"></path><circle cx="12" cy="2.6" r="1"></circle><rect x="5" y="6" width="14" height="9" rx="3.2"></rect><path d="M9.2 10.4h.01M14.8 10.4h.01"></path><path d="M12 15v2"></path><path d="M12 17c-1.9-1-4.2-1-6.2 0v4.2c2-1 4.3-1 6.2 0 1.9-1 4.2-1 6.2 0V17c-2-1-4.3-1-6.2 0z"></path></svg>
           <span>SIPUS Bot</span>
         </button>
         <button type="button" class="nav-link" data-nav="dokumentasi">
@@ -375,10 +375,13 @@
 
         <!-- SIPUS BOT -->
         <section id="page-chat" class="page" aria-labelledby="chat-title" hidden>
-          <header class="page-head">
-            <div>
-              <h1 id="chat-title">SIPUS Bot</h1>
-              <p class="page-subtitle">Tanya stok buku, jatuh tempo, denda, atau aturan perpustakaan.</p>
+          <header class="page-head page-head--chat">
+            <div class="chat-head">
+              <div class="chat-head__mascot" data-mascot="header" aria-hidden="true"></div>
+              <div>
+                <h1 id="chat-title">SIPUS Bot</h1>
+                <p class="page-subtitle">Tanya stok buku, jatuh tempo, denda, atau aturan perpustakaan.</p>
+              </div>
             </div>
             <div class="page-head__actions">
               <button type="button" id="chat-reset" class="btn btn--ghost btn--sm">Hapus riwayat</button>
