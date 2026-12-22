@@ -17,6 +17,7 @@ Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambat
 - [Struktur Folder](#struktur-folder)
 - [Cara Menjalankan](#cara-menjalankan)
 - [Akun Demo](#akun-demo)
+- [Hak Akses Tiap Role](#hak-akses-tiap-role)
 - [Daftar Endpoint](#daftar-endpoint)
 - [Contoh Penggunaan](#contoh-penggunaan)
 - [Aturan Bisnis](#aturan-bisnis)
@@ -230,6 +231,20 @@ Tersedia setelah menjalankan `npm run seed`.
 | Petugas | `petugas@sipus.test` | `Petugas123!` |
 | Siswa | `siswa@sipus.test` | `Siswa123!` |
 | Siswa | `siti@sipus.test` | `Siswa123!` |
+
+---
+
+## Hak Akses Tiap Role
+
+Semua endpoint selain register, login, dan refresh token wajib memakai access token. Role disimpan di JWT lalu dicek middleware `authorizeRole`. Register publik selalu membuat akun `siswa`; akun `petugas` dan `admin` hanya bisa dibuat oleh admin lewat `POST /api/users`.
+
+| Role | Untuk siapa | Yang boleh dilakukan | Batasan |
+|---|---|---|---|
+| **siswa** | Anggota perpustakaan / peminjam buku | Melihat katalog buku, penulis, kategori, dan ulasan; meminjam buku untuk diri sendiri (maks. 3 buku aktif); mengembalikan pinjaman sendiri; masuk dan membatalkan antrean sendiri; melihat serta membayar denda sendiri; menulis ulasan untuk buku yang pernah dipinjam lalu mengubah/menghapus ulasannya sendiri; memakai SIPUS Bot dengan data miliknya sendiri. | Tidak bisa membuka data transaksi siswa lain (dibatasi di controller), mengelola katalog, memproses transaksi siswa lain, atau mengelola akun. |
+| **petugas** | Pengelola perpustakaan sehari-hari | Melihat seluruh data katalog dan transaksi; menambah/mengubah buku, penulis, kategori, serta upload cover; meminjamkan buku untuk siswa; memproses pengembalian; mengubah status antrean dan membatalkan antrean siswa; membuat/mengubah denda serta memproses pembayaran denda; memakai SIPUS Bot. | Tidak bisa menghapus buku, penulis, kategori, peminjaman, atau denda; tidak bisa mengubah/menghapus ulasan siswa lain; tidak bisa mengelola akun pengguna (khusus admin). |
+| **admin** | Pemilik penuh sistem | Semua hak petugas, plus melihat/membuat/mengubah/menonaktifkan/mengaktifkan kembali akun semua role; menghapus buku, penulis, kategori, riwayat peminjaman yang tidak aktif, denda, dan ulasan siapa pun; mengubah atau menghapus ulasan siswa. | Tidak bisa menurunkan role sendiri atau menonaktifkan akun sendiri. Penghapusan tetap mengikuti aturan data, misalnya pinjaman aktif tidak bisa dihapus dan pengguna dengan pinjaman aktif tidak bisa dinonaktifkan. |
+
+Rincian yang sama dalam bentuk kartu ada di rangkuman interaktif dan PDF (`docs/rangkuman-alur-backend.html` dan `docs/rangkuman-alur-backend.pdf`, bagian 3).
 
 ---
 
@@ -549,7 +564,7 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 74 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 75 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -627,6 +642,7 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 74 commit), tidak di-push
 | 72 | `feat: menambahkan maskot robot-buku beranimasi di SIPUS Bot` | Maskot SIPUS Bot |
 | 73 | `docs: menambahkan screenshot tampilan SIPUS Bot` | Screenshot maskot desktop & mobile |
 | 74 | `docs: menambahkan bagian maskot di rangkuman dan PDF` | Bagian maskot di PDF |
+| 75 | `docs: menambahkan rincian hak akses tiap role` | Penjelasan role siswa, petugas, admin |
 
 ---
 
