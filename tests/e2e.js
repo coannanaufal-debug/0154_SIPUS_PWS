@@ -45,8 +45,8 @@ async function req(method, path, body, token, isForm = false) {
   check('Dokumentasi OpenAPI dapat diakses', docs.status === 200);
   const spec = await docs.json();
   check(
-    'OpenAPI punya 27 path',
-    Object.keys(spec.paths).length === 27,
+    'OpenAPI punya 28 path',
+    Object.keys(spec.paths).length === 28,
     `(${Object.keys(spec.paths).length})`
   );
 
@@ -79,6 +79,21 @@ async function req(method, path, body, token, isForm = false) {
 
   const me = await req('GET', '/api/auth/me', null, adminToken);
   check('GET /auth/me mengembalikan profil', me.status === 200 && me.body.data.email === 'admin@sipus.test');
+  check('OpenAPI mendokumentasikan endpoint SIPUS Bot', !!spec.paths['/api/chat']?.post);
+
+  const chatNoToken = await req('POST', '/api/chat', { message: 'Halo SIPUS Bot' });
+  check(
+    'SIPUS Bot tanpa token ditolak (401)',
+    chatNoToken.status === 401,
+    `status=${chatNoToken.status}`
+  );
+
+  const chatShort = await req('POST', '/api/chat', { message: 'a' }, adminToken);
+  check(
+    'SIPUS Bot menolak pesan terlalu pendek (422)',
+    chatShort.status === 422,
+    `status=${chatShort.status}`
+  );
 
   const refreshed = await req('POST', '/api/auth/refresh-token', { refreshToken: adminRefresh });
   check('Refresh token berhasil', refreshed.status === 200 && !!refreshed.body?.data?.accessToken);
