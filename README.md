@@ -549,7 +549,7 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 68 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 70 commit), tidak di-push sekaligus.
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -621,6 +621,8 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 68 commit), tidak di-push
 | 66 | `chore: mengabaikan aset Swagger saat menjalankan lint` | Konfigurasi lint |
 | 67 | `test: menambahkan pengujian endpoint dan tampilan SIPUS Bot` | Pengujian SIPUS Bot |
 | 68 | `docs: menambahkan dokumentasi SIPUS Bot di README dan rangkuman` | Dokumentasi SIPUS Bot |
+| 69 | `fix: menghitung keterlambatan pinjaman berdasarkan tanggal saja` | Perbaikan tanggal jatuh tempo |
+| 70 | `docs: memperbarui riwayat commit setelah perbaikan tanggal jatuh tempo` | Pembaruan riwayat commit |
 
 ---
 
