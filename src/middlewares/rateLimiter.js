@@ -40,4 +40,19 @@ const authLimiter = isTest
     },
   });
 
-module.exports = { generalLimiter, authLimiter };
+// Batas khusus SIPUS Bot: 15 pertanyaan per 15 menit
+// Supaya kuota layanan AI tidak cepat habis karena dipakai berlebihan.
+const chatLimiter = isTest
+  ? passThrough
+  : rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 15,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      success: false,
+      message: 'Terlalu banyak bertanya ke SIPUS Bot. Coba lagi dalam 15 menit.',
+    },
+  });
+
+module.exports = { generalLimiter, authLimiter, chatLimiter };
