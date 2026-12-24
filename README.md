@@ -564,7 +564,9 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 75 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 76 commit), tidak di-push sekaligus.
+
+#### Minggu Lalu (14–20 Desember 2026) — 60 commit
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -628,6 +630,11 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 75 commit), tidak di-push
 | 58 | `docs: membetulkan jumlah commit di README` | Sinkronisasi dokumentasi |
 | 59 | `docs: memperbesar resolusi gambar ERD` | ERD lebih tajam |
 | 60 | `docs: menyederhanakan bahasa dan membuat rangkuman interaktif` | Rangkuman interaktif |
+
+#### Minggu Ini (21–27 Desember 2026) — 16 commit
+
+| # | Commit | Keterangan |
+|---|---|---|
 | 61 | `docs: menambahkan cuplikan kode di setiap alur` | Penjelasan kode |
 | 62 | `feat: menyiapkan koneksi SnifoxAI dan validasi pesan SIPUS Bot` | Koneksi AI + validasi |
 | 63 | `feat: menambahkan endpoint SIPUS Bot dengan data perpustakaan` | Endpoint `/api/chat` |
@@ -643,6 +650,7 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 75 commit), tidak di-push
 | 73 | `docs: menambahkan screenshot tampilan SIPUS Bot` | Screenshot maskot desktop & mobile |
 | 74 | `docs: menambahkan bagian maskot di rangkuman dan PDF` | Bagian maskot di PDF |
 | 75 | `docs: menambahkan rincian hak akses tiap role` | Penjelasan role siswa, petugas, admin |
+| 76 | `docs: memisahkan riwayat commit minggu lalu dan minggu ini` | Pemisahan riwayat per minggu |
 
 ---
 
