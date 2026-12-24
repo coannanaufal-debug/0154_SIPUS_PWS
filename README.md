@@ -37,6 +37,7 @@ Aplikasi ini mengelola katalog buku, peminjaman, pengembalian, denda keterlambat
 - Hak akses berbasis role: `admin`, `petugas`, `siswa`
 
 ### Katalog Buku
+- Data awal (seeder) berisi **20 judul buku contoh** dari 5 penulis dan 5 kategori
 - CRUD buku lengkap dengan pencarian judul/ISBN, filter kategori & penulis, pagination, dan pengurutan
 - Upload cover buku (jpg/png/webp, maks 2 MB)
 - CRUD penulis dan kategori
@@ -564,7 +565,7 @@ Halaman yang ada: beranda (statistik), katalog buku dengan pencarian dan filter,
 
 ### Riwayat Commit
 
-Pengerjaan dilakukan bertahap minimal 25 commit (total 76 commit), tidak di-push sekaligus.
+Pengerjaan dilakukan bertahap minimal 25 commit (total 77 commit), tidak di-push sekaligus.
 
 #### Minggu Lalu (14–20 Desember 2026) — 60 commit
 
@@ -631,7 +632,7 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 76 commit), tidak di-push
 | 59 | `docs: memperbesar resolusi gambar ERD` | ERD lebih tajam |
 | 60 | `docs: menyederhanakan bahasa dan membuat rangkuman interaktif` | Rangkuman interaktif |
 
-#### Minggu Ini (21–27 Desember 2026) — 16 commit
+#### Minggu Ini (21–27 Desember 2026) — 17 commit
 
 | # | Commit | Keterangan |
 |---|---|---|
@@ -651,6 +652,7 @@ Pengerjaan dilakukan bertahap minimal 25 commit (total 76 commit), tidak di-push
 | 74 | `docs: menambahkan bagian maskot di rangkuman dan PDF` | Bagian maskot di PDF |
 | 75 | `docs: menambahkan rincian hak akses tiap role` | Penjelasan role siswa, petugas, admin |
 | 76 | `docs: memisahkan riwayat commit minggu lalu dan minggu ini` | Pemisahan riwayat per minggu |
+| 77 | `feat: menambahkan 10 judul buku contoh ke katalog` | Katalog jadi 20 judul buku |
 
 ---
 
